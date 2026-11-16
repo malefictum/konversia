@@ -1740,7 +1740,7 @@ const UA_PAIRS = [
  'Вартість роботи не залежить ані від продуктивності, ані від курсу.'],
 ['Сырьё и товар банк выдаёт без ограничений — считаны только карты собственности.',
  'Сировину й товар банк видає без обмежень — полічені лише карти власності.'],
-['на складе без ограничений','на складі без обмежень'],
+['на складе без ограничений','на складі без обмежень'],['без ограничений','без обмежень'],
 [', наряд не больше ',', наряд не більше '],[' · наряд до ',' · наряд до '],
 ['Больше ','Більше '],[' партий за одну погрузку государство не даёт — остальной трюм под свой товар.',
  ' партій за одне завантаження держава не дає — решта трюму під свій товар.'],
@@ -4458,7 +4458,13 @@ const Bots = {
     if (!S || S.over || S.auction) return;
     this.tidyOffers();
     for (const o of S.offers.slice()){
-      const cands = S.players.filter(q=>q.bot && !q.out && q.id!==o.from && (o.to===-1 || o.to===q.id));
+      /* Сделка — не ход, но и не карусель: раньше боты принимали по сделке
+         на каждый тик раздумья человека (раз в 0.7 с), и в журнале шли
+         десятки одинаковых обменов подряд (Nik: «меняют друг другу товары
+         без остановки циклом»). Теперь бот принимает не больше одной сделки
+         за круг. */
+      const cands = S.players.filter(q=>q.bot && !q.out && q.id!==o.from && (o.to===-1 || o.to===q.id) &&
+                                        q.dealAt !== S.turn);
       for (const b of cands){
         if (Rules.tradeCheck(S, Rules.P(S,o.from), b, o)) continue;
         const gain = this.val(S, o.give, b, false), cost = this.val(S, o.want, b, true);
@@ -4482,6 +4488,7 @@ const Bots = {
         const bonus = service ? Math.round(this.turnValue(S, b) / 2) : 0;
         if (gain + bonus >= cost * strict && gain + bonus - cost >= 2 &&
             b.rub - rubOut >= this.burn(S, b)){
+          b.dealAt = S.turn;
           Transport.send({type:'ACCEPT', by:b.id, id:o.id});
           return;
         }
@@ -4552,6 +4559,8 @@ const Bots = {
     for (const b of S.players){
       if (!b.bot || b.out) continue;
       if (b.loc !== 'ussr') continue;
+      /* и выставляет не больше одного нового предложения за круг */
+      if (b.offerAt === S.turn) continue;
       /* Раньше у бота могло висеть РОВНО ОДНО предложение, и оно всегда
          было занято распродажей излишков — до заявки на покупку очередь
          не доходила никогда. Перевозчик из-за этого не просил товар и
@@ -4578,7 +4587,7 @@ const Bots = {
         const [kind, orig] = k.split(':');
         const price = this.dealPrice(S, b, kind, orig, true);   // в коридоре «сдача … покупка»
         const tax = C_ECON(S).upkeep ? ' Содержание съедает деньги каждый ход.' : '';
-        Transport.send({type:'OFFER', by:b.id, offer:{
+        (b.offerAt = S.turn), Transport.send({type:'OFFER', by:b.id, offer:{
           to:-1, give:{rub:0,usd:0,note:0,items:{[k]:n}},
           want:{rub:price*n, usd:0, note:0, items:{}},
           note:'Простаивает — отдам дешевле рынка.' + tax}});
@@ -4586,17 +4595,18 @@ const Bots = {
       }
       /* заказ на импорт важнее сбыта излишков: он задаёт чужой маршрут */
       const ord = hasBuy ? null : this.importOrder(S, b);
-      if (ord){ delete b.impAsk; Transport.send({type:'OFFER', by:b.id, offer:ord}); return; }
+      if (ord){ delete b.impAsk; (b.offerAt = S.turn), Transport.send({type:'OFFER', by:b.id, offer:ord}); return; }
       if (!hasSell && b.raw >= 4 && b.role === 'miner'){
-        const n = Math.min(b.raw, 5), pr = this.dealPrice(S, b, 'raw', 's', true);
-        Transport.send({type:'OFFER', by:b.id, offer:{
+        /* сделка теперь одна за круг — значит и партия крупнее */
+        const n = Math.min(b.raw, 12), pr = this.dealPrice(S, b, 'raw', 's', true);
+        (b.offerAt = S.turn), Transport.send({type:'OFFER', by:b.id, offer:{
           to:-1, give:{rub:0,usd:0,note:0,items:{'raw:s':n}}, want:{rub:n*pr,usd:0,note:0,items:{}},
           note:'Сырьё дешевле рынка — берите, не теряя хода.'}});
         return;
       }
       if (!hasSell && b.goods >= 3 && b.role==='producer'){
-        const n = Math.min(b.goods, 4), pr = this.dealPrice(S, b, 'goods', 's', true);
-        Transport.send({type:'OFFER', by:b.id, offer:{
+        const n = Math.min(b.goods, 10), pr = this.dealPrice(S, b, 'goods', 's', true);
+        (b.offerAt = S.turn), Transport.send({type:'OFFER', by:b.id, offer:{
           to:-1, give:{rub:0,usd:0,note:0,items:{'goods:s':n}}, want:{rub:n*pr,usd:0,note:0,items:{}},
           note:'Товар перевозчикам, дешевле рынка.'}});
         return;
@@ -4608,10 +4618,10 @@ const Bots = {
          дешевле, чем взять с рынка. Выигрывают оба, ход не тратится. */
       if (!hasBuy){
         const svc = this.serviceBid(S, b);
-        if (svc){ Transport.send({type:'OFFER', by:b.id, offer:svc}); return; }
+        if (svc){ (b.offerAt = S.turn), Transport.send({type:'OFFER', by:b.id, offer:svc}); return; }
       }
       const bid = hasBuy ? null : this.wants(S, b);
-      if (bid) { Transport.send({type:'OFFER', by:b.id, offer:bid}); return; }
+      if (bid) { (b.offerAt = S.turn), Transport.send({type:'OFFER', by:b.id, offer:bid}); return; }
     }
   },
   /* Сколько единица техники приносит ВЛАДЕЛЬЦУ за ход. Это не та цена,
@@ -5316,7 +5326,10 @@ const Bots = {
       if (b.own.plant && mach < Rules.machineSlots(b) && !free.machine)
         { const o = ask('machine','s',1,'Куплю станок — пазы простаивают.'); if (o) return o; }
       if (mach > 0 && b.raw < mach)
-        { const o = ask('raw','s',Math.min(4, mach*2),'Куплю сырьё — станки стоят без дела.'); if (o) return o; }
+        { /* одна сделка за круг: просим сразу на несколько запусков, сколько по карману */
+          const per = Math.max(1, this.dealPrice(st, b, 'raw', 's', false, this.urgent(st, b, 'raw')));
+          const n = Math.max(1, Math.min(mach * 3, 15, Math.floor((b.rub - this.burn(st, b)) / per)));
+          const o = ask('raw','s',n,'Куплю сырьё — станки стоят без дела.'); if (o) return o; }
     }
     if (b.role === 'miner' && ext < 4 && !free.extractor)
       { const o = ask('extractor','s',1,'Куплю оборудование добычи.'); if (o) return o; }
@@ -6324,7 +6337,12 @@ const Bots = {
          вместо 29 у цикла «закупился на пять ходов — произвёл пятью
          ходами — сдал всё разом». Та же ошибка, что у перевозчика,
          выезжавшего с одной партией в трюме. */
-      if (p.goods >= Math.max(5, need * BATCH))
+      /* Порог «копить на пять ходов» при большом парке уходил за сотню партий:
+         производитель с двадцатью станками сидел на 86 партиях товара без денег
+         на сырьё и выпрашивал его у добытчика сделками каждые полсекунды.
+         Сдаём и тогда, когда сырья на следующий запуск уже не на что купить. */
+      if (p.goods >= Math.max(5, Math.min(need * BATCH, 30)) ||
+          (p.goods >= 5 && rub < need * Rules.price(st, 'raw', 's', 'buy') && p.raw < need))
         return {type:'SELL', by:id, items:{'goods:s':Rules.homeTake(st,'goods','s',p.goods)}};
       // запускаем ровно столько станков, сколько прокормим сырьём, деньгами и жетонами товара
       {
@@ -7574,11 +7592,17 @@ const UI = {
     }
     const rows = [];
     const add = (kind, origin) => {
-      const stock = origin==='i' ? (S.market.imp[kind]||0) : S.market[kind];
+      /* Сырьё и товар банк выдаёт без счёта: в состоянии рынка их запаса нет
+         вовсе (null), и прежняя проверка «нет запаса — не показывать»
+         выкидывала их из окна — купить сырьё или товар живой игрок не мог,
+         хотя правила и боты это делали. */
+      const lim = origin==='i' ? (S.market.imp[kind]||0) : S.market[kind];
+      const free = origin !== 'i' && lim == null;
+      const stock = free ? Infinity : lim;
       if (!stock) return;
       const price = Rules.price(S, kind, origin, 'buy');
       rows.push({key:kind+':'+origin, label:KIND[kind].ru + (origin==='i'?' (импорт)':''), html:UI.artBox(kind,origin),
-                 sub:'на рынке ' + stock, price:price, max:Math.min(stock, Math.floor(p.rub/price))});
+                 sub:free ? 'без ограничений' : 'на рынке ' + stock, price:price, max:Math.min(stock, Math.floor(p.rub/price))});
     };
     add('plant','s'); add('machine','s'); add('machine','i'); add('extractor','s'); add('extractor','i');
     add('truck','s'); add('truck','i'); add('fleet','s'); add('fleet','i'); add('computer','i');
