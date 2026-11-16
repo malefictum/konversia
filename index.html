@@ -99,6 +99,8 @@ img{max-width:100%;display:block}
 .trow.done .tn{color:var(--ink2)}
 .finish{width:16px;height:9px;flex:none;background:var(--c5);border-radius:1px;opacity:.3}
 .finish.lit{opacity:1;box-shadow:0 0 10px rgba(226,58,36,.9)}
+.trow.drift{margin-top:3px;padding-top:4px;border-top:1px dashed #241E1A;align-items:flex-start}
+.trow.drift .dn{font-size:10px;line-height:1.35;color:var(--ink3)}
 
 /* ---------------- панели: шапка как на карте собственности ---------------- */
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:2px;overflow:hidden;
@@ -286,6 +288,45 @@ img{max-width:100%;display:block}
    Теперь мельче, без подъёма в стопке, и падает на пустую площадку плиты. */
 .slot.pc{width:10%;
   filter:drop-shadow(0 0 3px rgba(214,169,74,.85)) drop-shadow(0 2px 3px rgba(0,0,0,.8))}
+
+/* ресурс техники (1993): число на станке, полоска на месте завода */
+.plant .wr{position:absolute;z-index:4;pointer-events:auto;font-family:var(--mono);font-size:10px;line-height:1;
+  transform:translate(-50%,-50%);border-radius:2px}
+.plant .wr.m{padding:1px 3px;background:rgba(20,14,10,.82);border:1px solid currentColor}
+.plant .wr.s{width:7%;height:4px;background:rgba(20,14,10,.75);border:1px solid rgba(255,255,255,.18)}
+.plant .wr.s i{display:block;height:100%;background:currentColor}
+.plant .wr.s.dead{border-color:var(--red-lit)}
+.wr.ok{color:var(--green)} .wr.low{color:var(--gold)} .wr.dead{color:var(--red-lit)}
+.wr.t{font-family:var(--mono)}
+.slot.worn,.unit1.worn .ucard{filter:grayscale(1) brightness(.55)}
+.btn.fix{margin-right:auto}
+
+/* торги за последнюю карточку (1993) */
+.aucwrap{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  background:rgba(8,6,4,.55);padding:16px}
+.auc{width:min(620px,100%);background:#1A1512;border:1px solid var(--gold);border-radius:3px;
+  box-shadow:0 10px 40px rgba(0,0,0,.6);padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.auc .ahd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.auc .ahd span{font-family:var(--disp);font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.auc .ahd em{color:var(--ink2);font-size:12px}
+.auc .alot{display:flex;align-items:center;gap:12px}
+.auc .alot .artbox,.auc .alot img{width:54px;height:auto}
+.auc .alot b{display:block}.auc .alot small{color:var(--ink3)}
+.auc .apr{margin-left:auto;text-align:right}
+.auc .apr .num{font-family:var(--disp);font-size:30px;font-weight:700;color:var(--gold);line-height:1;font-variant-numeric:tabular-nums}
+.auc .apr small{display:block;color:var(--ink2);font-size:11px}
+.auc .aring{display:flex;flex-wrap:wrap;gap:6px}
+.auc .ach{border:1px solid #3A302A;border-radius:2px;padding:4px 8px;min-width:96px}
+.auc .ach b{display:block;font-size:12px}.auc .ach small{color:var(--ink3);font-size:10px}
+.auc .ach.lead{border-color:var(--gold)}.auc .ach.lead small{color:var(--gold)}
+.auc .ach.now{border-color:var(--green)}.auc .ach.now small{color:var(--green)}
+.auc .ach.out{opacity:.45}
+.auc .aact{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.auc .aact .qc{display:inline-flex;align-items:center;gap:4px}
+.auc .aact input{width:74px}
+.auc .aact small{flex-basis:100%;color:var(--ink2)}
+.auc .await{color:var(--ink2)}
+.auc .ahint{font-size:11px;color:var(--ink3);border-top:1px dashed #2A231E;padding-top:8px}
 
 /* --- транспорт: каждая машина картой, груз лежит на ней --- */
 .fgrp+.fgrp{margin-top:13px;padding-top:11px;border-top:1px dashed #2A231E}
@@ -1732,6 +1773,16 @@ const UA_PAIRS = [
    Эти два заголовка словарь не трогал, и сканер их не ловил — в них нет
    ни ы, ни э, ни ъ, ни ё. Нашлись сверкой одинаковых строк двух версий. */
 ['Сделки','Угоди'],['Сохранить','Зберегти'],
+/* Строка под треком: индикатор прибавляет клетку сам, без торговли.
+   Период зашит словами, а не числом, — иначе подстановка ломает словарь. */
+['сам идёт','сам іде'],
+/* Насыщение внутреннего рынка (1993): цена сдачи сползает, и окно
+   продажи обязано показывать живую цену, а не табличную. */
+['рынок затоварен, берёт по ','ринок затоварений, бере по '],
+['Цена сползает по мере насыщения: последние партии уйдут дешевле первых.',
+ 'Ціна сповзає в міру насичення: останні партії підуть дешевше за перші.'],
+['инфляция не ждёт торговли: индикатор прибавляет клетку каждые восемь кругов',
+ 'інфляція не чекає на торгівлю: індикатор додає клітинку кожні вісім кіл'],
 ];
 
 
@@ -1884,6 +1935,44 @@ UA_PAIRS.push(
 ['игра','гра'],['игры','гри'],['игре','грі'],['игру','гру'],['игроки','гравці'],['игрока','гравця'],['игроков','гравців'],['игроком','гравцем'],['игроку','гравцю'],['игроками','гравцями'],
 ['хозяин','господар'],['хозяина','господаря'],['комнаты','кімнати'],['комнату','кімнату'],['комнате','кімнаті'],
 ['имя','ім’я'],['код','код'],['знаков','знаків'],['друзьям','друзям'],['партию','партію'],['партии','партії']
+);
+
+/* ресурс техники и импорт под заказ (1993, 13.11.2026) */
+UA_PAIRS.push(
+['Техника изнашивается: каждая работа или рейс отнимает у карточки одно деление из ','Техніка зношується: кожна робота або рейс забирає в картки одну поділку з '],
+[', у завода — у каждого места под станок отдельно. Ремонт — ход: половина цены карточки, умноженная на долю износа, с округлением вверх.',
+ ', у заводу — у кожного місця під верстат окремо. Ремонт — хід: половина ціни картки, помножена на частку зносу, з округленням угору.'],
+[' ремонтирует: ',' ремонтує: '],
+['Ремонт техники','Ремонт техніки'],['Ремонт…','Ремонт…'],['Ремонтировать','Ремонтувати'],['Что чиним','Що лагодимо'],
+['Завод (все пять мест)','Завод (усі п’ять місць)'],[' (импортн.)',' (імпортн.)'],[' (советск.)',' (радянськ.)'],
+[' · починка ',' · ремонт '],['Всё в порядке — чинить нечего.','Усе гаразд — лагодити нічого.'],
+['Ремонт занимает ход и чинит выбранные карточки полностью. Цена — половина цены покупки по нынешнему курсу, умноженная на долю износа, с округлением вверх: чинить заранее не переплата. Первыми чинятся самые изношенные. Сданная рынку карточка износ теряет, и продавец получает полную цену — но купить её может кто угодно.',
+ 'Ремонт займає хід і лагодить вибрані картки повністю. Ціна — половина ціни купівлі за нинішнім курсом, помножена на частку зносу, з округленням угору: лагодити заздалегідь — не переплата. Першими лагодяться найзношеніші. Здана ринку картка втрачає знос, і продавець отримує повну ціну — але купити її може будь-хто.'],
+[' Пока не погашен налог на содержание, ремонт недоступен.',' Поки не сплачено податок на утримання, ремонт недоступний.'],
+['Стоимость:','Вартість:'],
+['Работать нечем — всё изношено. Отремонтируйте технику.','Працювати нема чим — усе зношено. Відремонтуйте техніку.'],
+[' станков; у Вас рабочих мест — ',' верстатів; у Вас робочих місць — '],
+[' Изношено мест в заводе: ',' Зношено місць у заводі: '],[' — на них станки не работают.',' — на них верстати не працюють.'],
+['Ресурс станка: ','Ресурс верстата: '],['Ресурс места в заводе: ','Ресурс місця в заводі: '],
+[' · ресурс: ',' · ресурс: '],[' · стоят ',' · стоять '],[' · ремонт',' · ремонт'],
+['авто имп.','авто імп.'],['флот имп.','флот імп.'],
+[' везёт товар: ',' везе товар: '],[', обратно — ',', назад — '],[' (имп.) под заказ: ',' (імп.) під замовлення: '],
+['Заказ: привезите ','Замовлення: привезіть '],[' — плачу ',' — плачу '],[' за штуку.',' за штуку.'],
+['из Европы','з Європи'],['из Азии','з Азії'],['из Африки','з Африки'],['из Австралии','з Австралії'],['из Америки','з Америки']
+);
+
+/* торги за последнюю карточку (1993, 13.11.2026) */
+UA_PAIRS.push(
+['Торги за последнюю карточку','Торги за останню картку'],['покупатель — ','покупець — '],
+['по прейскуранту ','за прейскурантом '],[' · шаг ',' · крок '],[' · ставка ',' · ставка '],
+['держит ставку','тримає ставку'],['ставит','ставить'],['ждёт','чекає'],['пас','пас'],
+['Поднять','Підняти'],['Пас','Пас'],[', ваша ставка: не меньше ',', ваша ставка: не менше '],[' тыс., у вас ',' тис., у вас '],
+['Ставит: ','Ставить: '],
+['Кто поставил больше — платит банку и забирает. Спасовал — выбыл. Покупатель тратит на торги свой ход; перебили — ход сгорает, деньги остаются. Остальные хода не тратят.',
+ 'Хто поставив більше — платить банку й забирає. Спасував — вибув. Покупець витрачає на торги свій хід; перебили — хід згоряє, гроші лишаються. Решта ходу не витрачають.'],
+[' берёт последнее на рынке — ',' бере останнє на ринку — '],['. Торги! Начальная цена ','. Торги! Початкова ціна '],
+[' пасует.',' пасує.'],[' ставит ',' ставить '],['Торги сорвались — лот вернулся на рынок.','Торги зірвалися — лот повернувся на ринок.'],
+['Торги: ','Торги: '],[' уходит ',' дістається '],[' остаётся ни с чем — ход потрачен.',' лишається ні з чим — хід витрачено.']
 );
 
 /* --------- применение ---------
@@ -2104,6 +2193,26 @@ const DEMAND_MAX = 10, DEMAND_START = 4, DEMAND_DRAIN = 2;
 const DEMAND_EVERY = 6;
 const DEMAND_PRICE = [2,3,3,4,4,5,5,5,6,6,7];   // индекс = уровень спроса 0..10
 
+/* =====================================================================
+   СПРОС НА ВНУТРЕННЕМ РЫНКЕ (идея Nik'а, пока за флагом ECON.homeDemand)
+   Та же механика, что на континентах, но дома и только на сдачу товара
+   и сырья: сколько рынок готов проглотить за раз. Каждая сданная партия
+   опускает уровень, со временем он восстанавливается, и цена читается
+   по лестнице долей от табличной цены сдачи.
+   Зачем: в 1993 цены убегают от расхода на работу, и домашняя цепочка
+   «купил сырьё → произвёл → сдал» к пятому курсу даёт 64.7 за действие
+   против 39.6 у полного цикла с вывозом. Внутренний рынок бездонен, и
+   вывозить незачем. Насыщение возвращает смысл: сбыть много разом дома
+   нельзя, значит либо торгуй понемногу, либо вези за границу.
+   Лестница идёт ТОЛЬКО ВНИЗ: табличная цена — потолок, насыщение её
+   срезает до половины. Симметричная лестница (0.5…1.5) проверялась и
+   дала обратный эффект: терпеливый продавец дожидался верхней ступени
+   и получал +50% к таблице, производитель вырастал с 1307 до 2850 и
+   забирал все пятнадцать партий. Премии за ожидание быть не должно —
+   ожидание и так окупается тем, что цена не просела.                  */
+const HOME_MAX = 10, HOME_START = 10;
+const HOME_PRICE = [0.50,0.55,0.60,0.65,0.70,0.75,0.80,0.85,0.90,0.95,1.00];
+
 const ECON = {
   classic: {
     prices:PRICES, freight:FREIGHT, rateTxt:RATE_TXT,
@@ -2111,7 +2220,20 @@ const ECON = {
     usdBuy:null,                    // купить доллары нельзя нигде
     extract:[1,1,1,1,1], produce:[2,2,2,2,2],
     start:100, loanTake:[100,100,100,100,100], loanRepay:[150,150,150,150,150],
+    /* Самоход индикатора в классике ВЫКЛЮЧЕН — решение Nik'а от 11.11.2026:
+       классика остаётся дословной по правилам 1990 года.
+       Цена решения известна и измерена (tools/idlegame.js): стол, где все
+       копают, производят и продают дома, не двигает индикатор вообще —
+       цены замирают на первой колонке, и партия не кончается никогда.
+       Это дыра самих правил, а не кода. Лечение существует и проверено:
+       поставить сюда период в кругах, как в 1993 (там 8). Замеры по
+       периодам — tools/drift-sweep.js и tools/drift-roles.js. */
     loanLast:5, fxPerCell:0, idleRounds:0, demand:false, salvage:false, inflating:false,
+    /* Катастрофа: страховой вариант. Выключен — действует печатное
+       правило (груз и парк в рейсе гибнут, игрок остаётся где был). */
+    crashInsure:false, crashShare:0.5,
+    /* Насыщение внутреннего рынка — только для 1993; классика дословна. */
+    homeDemand:null, freezeSoviet:false, workBy:null, wear:null, stock:null, impMul:null, crashLand:false,
     /* Наряд на госперевозку — не больше трёх партий за одну погрузку.
        Единственное отступление от печатных правил 1990 года, и оно
        вынужденное: без него перевозчик забирал 57% партий на восьмерых,
@@ -2146,7 +2268,62 @@ const ECON = {
     extract:[1,1,1,1,1], produce:[2,2,2,2,2],
     /* банк считает инфляцию: даёт больше, просит дороже, под конец не даёт вовсе */
     start:40, loanTake:[40,70,160,260,0], loanRepay:[60,120,320,650,0],
-    loanLast:4, fxPerCell:4, idleRounds:8, demand:true, salvage:true, inflating:true
+    loanLast:4, fxPerCell:4, idleRounds:8, demand:true, salvage:true, inflating:true,
+    crashInsure:false, crashShare:0.5,
+    /* Внутренний рынок тоже насыщается: каждые ТРИ сданные партии
+       опускают спрос на ступень, и раз в круг он отходит на ступень
+       вверх. Цена сдачи товара и сырья — доля от табличной по лестнице
+       HOME_PRICE, и табличная цена при этом потолок, не премия.
+       Зачем. В 1993 цены убегают от расхода на работу, и домашняя
+       цепочка к пятому курсу давала 64.7 за действие против 39.6 у
+       вывоза. Внутренний рынок был бездонным — возить было незачем,
+       добытчик забирал 27 партий из 30.
+       Почему именно три. Рынок впитывает `per` партий за круг, и всё
+       решает, больше это или меньше, чем стол успевает произвести.
+       Замер (30 партий, финдиректор, короткий трек, побед добытчика):
+       выключено — 27 из 30 · per 5 — 27 · per 4 — 28 · per 3 — 4.
+       Между тремя и четырьмя обрыв: на четырёх рынок успевает отходить
+       и правило не работает вовсе.
+       Проверено и по числу игроков: от двоих до восьмерых работает, и
+       чем больше стол, тем сильнее давит (средний спрос 8.3 вдвоём,
+       5.9 ввосьмером) — многолюдный стол заваливает рынок быстрее.
+       В классике выключено: там дословные правила 1990 года. */
+    homeDemand:{per:3, every:1},
+    /* Замораживание цен на советскую технику — пока выключено. */
+    freezeSoviet:false,
+    /* {extract:{s:[...],i:[...]}, produce:{...}} — разный расход на
+       работу для своей и импортной техники. null — одна цена. */
+    workBy:null,
+    /* {machine:{s:[...],i:[...]}, extractor:{...}} — выработка по курсам. */
+    wear:null,
+    /* Сколько советских карт собственности на складе. null — как в классике. */
+    stock:null,
+    /* Точечная наценка на импорт сверх общей двукратной. */
+    impMul:null,
+    /* Катастрофа не трогает сухопутные рейсы. */
+    crashLand:false,
+    /* РЕСУРС ТЕХНИКИ (Nik, 13.11.2026) — пока выключен, включается для
+       прогонов. {uses:10, repair:0.5, mode:'fixed'|'prop', transport:true,
+       plantSlots:true}. Каждая работа отнимает у карточки одно деление из
+       uses; на нуле карточка не работает. Ремонт — ход, как «Покупка»:
+       чинит выбранные карточки полностью за repair от цены покупки по
+       текущему курсу (mode 'prop' — пропорционально износу, с округлением
+       вверх; так решил Nik 13.11.2026). Сданная
+       рынку карточка износ теряет: продавец получает полную цену, а
+       карточку может купить любой — в этом риск. У завода изнашивается
+       каждое место под станок отдельно. */
+    durab:{uses:10, repair:0.5, mode:'prop', transport:true, plantSlots:true},
+    /* АУКЦИОН НА ПОСЛЕДНЮЮ КАРТОЧКУ (Nik, 13.11.2026; в оригинале не было).
+       Покупка, которая забирает с внутреннего рынка последние карточки
+       какого-то вида, не совершается сразу: начинаются торги. Цена покупки —
+       первая ставка покупателя, дальше по кругу от него все остальные, и
+       кто в рейсе тоже (платят на расстоянии, карточка ждёт дома). Шаг —
+       step от рыночной цены. Спасовал — выбыл. Кто поставил больше, платит
+       банку и забирает. Покупатель тратит на это свой ход «Покупка» — и
+       если его перебили, ход сгорает, деньги остаются при нём. Победитель,
+       если он не покупатель, хода не тратит. Лечит преимущество очерёдности:
+       последнее раньше забирал тот, кто ходит раньше, а не тот, кому нужнее. */
+    auction:{step:0.1}
   }
 };
 function E(st){ return ECON[st && st.mode === 'y1993' ? 'y1993' : 'classic']; }
@@ -2322,13 +2499,20 @@ create(cfg){
     log: [],
     /* Жетоны сырья и товара банк не считает: в правилах ограничены только
        «Карты собственности», а жетоны идут номиналами 1, 5 и 10 штук. */
-    market: {plant:8, machine:20, extractor:20, truck:20, fleet:20,
-             imp:{machine:0, extractor:0, truck:0, fleet:0, computer:0}},
+    /* Комплект карт собственности. В классике он из коробки 1990 года и
+       не меняется. 1993 — отдельная игра, и её склад можно сделать
+       беднее: советской техники мало, и это единственный честный способ
+       заставить брать импорт (в классике станки и так выбираются в ноль,
+       а в 1993 на рынке в худший момент остаётся 15 из 20). */
+    market: Object.assign({plant:8, machine:20, extractor:20, truck:20, fleet:20},
+                          E({mode:cfg.mode}).stock || {},
+                          {imp:{machine:0, extractor:0, truck:0, fleet:0, computer:0}}),
     continents: {},
     players: []
   };
   st.deck = shuffle(st, buildDeck(st));
   for (const k in CONTINENTS) st.continents[k] = {stock:20, demand: E(st).demand ? DEMAND_START : 0};
+  st.home = {goods:HOME_START, raw:HOME_START};   // насыщение внутреннего рынка
   /* Лицо каждому месту. Своё берём из профиля, остальным раздаём
      свободные — двух одинаковых за столом быть не должно. Лицо едет
      внутри состояния, поэтому у всех за столом видно одно и то же. */
@@ -2383,11 +2567,14 @@ create(cfg){
   }
   const start = E(st).start;
   st.players.forEach(p => { p.rub = start; });
+  if (E(st).durab) st.players.forEach(p => { p.wear = Rules.wearNew(E(st).durab); });
   Rules.say(st,'Партия начата. Каждому — ' + start + ' тыс. руб. Ход = одно действие.','');
   if (humans >= 2 && st.players.length > 1){
     const order = st.players.map((_,i)=> st.players[(st.first + i) % st.players.length].name);
     Rules.say(st,'Очерёдность разыграна: ходят ' + order.join(' → ') + '.','ev');
   }
+  if (E(st).durab)
+    Rules.say(st,'Техника изнашивается: каждая работа или рейс отнимает у карточки одно деление из ' + (E(st).durab.uses || 10) + ', у завода — у каждого места под станок отдельно. Ремонт — ход: половина цены карточки, умноженная на долю износа, с округлением вверх.','');
   if (E(st).inflating)
     Rules.say(st,'Деньги дешевеют: с каждым курсом цены растут, а долг перед банком тает. Валюту можно купить только за рубежом, и спрос на неё разгоняет курс.','');
   return st;
@@ -2396,9 +2583,31 @@ create(cfg){
 say(st, text, cls){ st.log.push({t:st.turn, text, cls:cls||''}); if (st.log.length>400) st.log.shift(); },
 
 /* --- справки ------------------------------------------------------- */
+/* Отечественная техника может не дорожать вместе со всем остальным
+   (ECON.freezeSoviet, только 1993): её цена остаётся на первой колонке,
+   а импортная продолжает идти по таблице и считается от НЕЗАМОРОЖЕННОЙ
+   цены. Тогда разрыв между своим и привезённым растёт с двукратного до
+   двадцатикратного, и хранить нажитое имеет смысл только в импорте.
+   Сырьё и товар не замораживаются никогда — это не имущество, а то,
+   чем в этой экономике меряют деньги. */
+FREEZE_KINDS: {plant:1, machine:1, extractor:1, truck:1, fleet:1},
+/* Наценка на импорт. В правилах она одна на всё — «вдвое дороже
+   отечественного». Но место в трюме у всех товаров одно, а стоят они
+   разное: станок из Европы даёт дома втрое меньше, чем судно из
+   Австралии, и перевозчик рационально не ездит ни в Европу, ни в Азию.
+   Из-за этого импортных станков и оборудования в экономике нет вовсе,
+   и любые правила про них бьют по пустому месту. ECON.impMul позволяет
+   поднять наценку точечно — не на весь импорт, а на мелкую технику,
+   чтобы рейс за ней окупался. */
+impMul(st, kind){
+  const m = E(st).impMul;
+  return (m && m[kind]) || 2;
+},
 price(st, kind, origin, mode){
-  const base = E(st).prices[kind][mode][st.course-1];
-  return origin==='i' ? base*2 : base;
+  const row = E(st).prices[kind][mode];
+  const base = row[st.course-1];
+  if (origin === 'i') return base * this.impMul(st, kind);
+  return (E(st).freezeSoviet && this.FREEZE_KINDS[kind]) ? row[0] : base;
 },
 freight(st){ return E(st).freight[st.course-1]; },
 
@@ -2456,6 +2665,74 @@ demandTick(st){
     if ((c.demand|0) < DEMAND_MAX) c.demand = (c.demand|0) + 1;
   }
 },
+
+/* ---- насыщение внутреннего рынка ---------------------------------- */
+/* Рейс считается сухопутным, если в нём не участвует флот: смотрим на
+   уехавший парк, а если своего транспорта нет вовсе — на сам маршрут
+   (в Европу и Азию и государственный груз едет посуху). */
+landTrip(st, p, dest){
+  const away = p.away;
+  if (away && (away.fleet.s + away.fleet.i) > 0) return false;
+  if (away && (away.truck.s + away.truck.i) > 0) return true;
+  const c = CONTINENTS[p.loc === 'ussr' ? dest : p.loc];
+  return !!(c && c.byTruck && !c.byFleet);
+},
+hasHomeDemand(st){ return !!E(st).homeDemand; },
+/* Уровень хранится дробным: одна партия опускает его на 1/per ступени.
+   Ступеней всего одиннадцать, и если считать ступень за партию, весь
+   запас рынка — десять партий, а производитель делает столько за два
+   хода. Дробный шаг и есть ёмкость рынка. */
+homeLevel(st, kind){
+  if (!st.home || st.home[kind] == null) return HOME_START;
+  return Math.max(0, Math.min(HOME_MAX, st.home[kind]));
+},
+homeRung(st, kind){ return Math.round(this.homeLevel(st, kind)); },
+/* Почём рынок возьмёт ОДНУ партию прямо сейчас. Табличная цена сдачи
+   умножается на долю по лестнице; меньше единицы не опускаем — иначе
+   на дешёвых колонках цена схлопывается в ноль и сдавать нельзя вовсе. */
+homeSell(st, kind, origin){
+  const base = this.price(st, kind, origin, 'sell');
+  if (!this.hasHomeDemand(st) || (kind !== 'goods' && kind !== 'raw')) return base;
+  return Math.max(1, Math.round(base * HOME_PRICE[this.homeRung(st, kind)]));
+},
+/* Что выйдет за n партий, партия за партией. Ничего не меняет — нужно
+   и окну продажи, и ботам, чтобы они видели насыщение, а не табличную цену. */
+homePreview(st, kind, origin, n){
+  const out = [];
+  if (!this.hasHomeDemand(st) || (kind !== 'goods' && kind !== 'raw')){
+    const p = this.price(st, kind, origin, 'sell');
+    for (let i=0;i<n;i++) out.push(p);
+    return out;
+  }
+  const base = this.price(st, kind, origin, 'sell');
+  const cfg = E(st).homeDemand;
+  let d = this.homeLevel(st, kind);
+  for (let i=0;i<n;i++){
+    out.push(Math.max(1, Math.round(base * HOME_PRICE[Math.round(d)])));
+    d = Math.max(0, d - 1 / cfg.per);
+  }
+  return out;
+},
+/* Сколько партий имеет смысл сдать ПРЯМО СЕЙЧАС, не роняя цену ниже
+   табличной. Нужно ботам и подсказке в окне продажи: без этого игрок
+   (и бот) вываливает весь склад разом и получает за хвост половину. */
+homeTake(st, kind, origin, have){
+  have = Math.max(0, have|0);
+  if (!this.hasHomeDemand(st) || (kind !== 'goods' && kind !== 'raw')) return have;
+  if (have <= 1) return have;
+  const base = this.price(st, kind, origin, 'sell');
+  const pr = this.homePreview(st, kind, origin, have);
+  let n = 0;
+  while (n < have && pr[n] >= base * 0.85) n++;   // хвост дешевле 85% не отдаём
+  return Math.max(1, n);
+},
+homeTick(st){
+  if (!this.hasHomeDemand(st) || !st.home) return;
+  const cfg = E(st).homeDemand;
+  if (!cfg.every || st.turn % cfg.every !== 0) return;
+  for (const k of ['goods','raw'])
+    if ((st.home[k]|0) < HOME_MAX) st.home[k] = (st.home[k]|0) + 1;
+},
 usdBuyRate(st){ const b = E(st).usdBuy; return b ? b[st.course-1] : 0; },
 canBuyUsd(st, p){ return !!E(st).usdBuy && p.loc !== 'ussr'; },
 /* Банк стоит дома: в 1993 сдать валюту можно только на внутреннем рынке.
@@ -2463,6 +2740,18 @@ canBuyUsd(st, p){ return !!E(st).usdBuy && p.loc !== 'ussr'; },
 canSellUsd(st, p){ return !this.hasDemand(st) || p.loc === 'ussr'; },
 extractCost(st){ return E(st).extract[st.course-1]; },
 produceCost(st){ return E(st).produce[st.course-1]; },
+/* Расход на работу может зависеть от того, чья техника (ECON.workBy,
+   только 1993): старое советское железо дорого содержать, импортное
+   работает дёшево. Без workBy — одна цена на всех, как в печатных
+   правилах. kind: 'extract' | 'produce'. */
+workCost(st, kind, origin){
+  const w = E(st).workBy;
+  if (!w || !w[kind]) return kind === 'extract' ? this.extractCost(st) : this.produceCost(st);
+  return w[kind][origin === 'i' ? 'i' : 's'][st.course-1];
+},
+workRun(st, kind, useS, useI){
+  return useS * this.workCost(st, kind, 's') + useI * this.workCost(st, kind, 'i');
+},
 loanTake(st){ return E(st).loanTake[st.course-1]; },
 loanRepay(st){ return E(st).loanRepay[st.course-1]; },
 canLoan(st){ return st.course <= E(st).loanLast && this.loanTake(st) > 0; },
@@ -2497,8 +2786,24 @@ compFix(p){
       const take = Math.min(over, c[k][o]); c[k][o] -= take; over -= take;
     }
 },
-perExtractor(p, origin){ return origin==='i'?2:1; },
-perMachine(p, origin){ return origin==='i'?2:1; },
+/* Выработка одной единицы за ход. Зависит от курса, если включён износ
+   (ECON.wear, только 1993): советская техника держит свою единицу, а
+   импортная с каждым курсом уходит вперёд. Это тот же нажим в сторону
+   импорта, что и подорожание работы, но без удушения: производить
+   по-прежнему можно, просто своим парком всё меньше.
+   st обязателен и не имеет значения по умолчанию намеренно: подстановка
+   глобального S молча считала бы курс из состояния интерфейса, а не из
+   того, которое сейчас считают (боты гоняют свои копии). */
+perExtractor(st, p, origin){
+  const w = E(st).wear;
+  if (w && w.extractor) return w.extractor[origin==='i'?'i':'s'][st.course-1];
+  return origin==='i'?2:1;
+},
+perMachine(st, p, origin){
+  const w = E(st).wear;
+  if (w && w.machine) return w.machine[origin==='i'?'i':'s'][st.course-1];
+  return origin==='i'?2:1;
+},
 /* базовая грузоподъёмность одной единицы транспорта, без компьютера */
 perVehicle(kind, origin){ return kind==='truck' ? (origin==='i'?2:1) : (origin==='i'?3:2); },
 /* Разложить свободные компьютеры по пустым местам: станки важнее добычи
@@ -2518,24 +2823,178 @@ autoAssign(p){
   }
 },
 /* Сколько единиц запустить, чтобы выпуск уложился в budget партий. */
-planRun(p, kind, budget, maxS, maxI){
-  const base = o => kind==='machine' ? this.perMachine(p,o) : this.perExtractor(p,o);
+planRun(st, p, kind, budget, maxS, maxI){
+  const base = o => kind==='machine' ? this.perMachine(st,p,o) : this.perExtractor(st,p,o);
   let useS = 0, useI = 0, out = 0;
+  /* Ресурс техники: в работу идут только живые карточки и живые места
+     завода. Иначе все, кто планирует запуск по числу карточек (боты,
+     сценарии прогонов), просили сдохшее и упирались в отказ правил. */
+  let room = Infinity;
+  if (p.wear){
+    const rent = (p.rent && p.rent[kind]) | 0;
+    maxS = Math.min(maxS, this.wWorking(p, kind, 's') + rent);
+    maxI = Math.min(maxI, this.wWorking(p, kind, 'i'));
+    if (kind === 'machine') room = this.wSlots(p);
+  }
   const step = (o, used) => base(o) + (used < this.compOn(p,kind,o) ? 1 : 0);
-  while (useI < maxI && out + step('i', useI) <= budget){ out += step('i', useI); useI++; }
-  while (useS < maxS && out + step('s', useS) <= budget){ out += step('s', useS); useS++; }
+  while (useI < maxI && useI < room && out + step('i', useI) <= budget){ out += step('i', useI); useI++; }
+  while (useS < maxS && useS + useI < room && out + step('s', useS) <= budget){ out += step('s', useS); useS++; }
   return {s:useS, i:useI, out:out};
 },
 /* Сколько партий даст запуск useS советских и useI импортных единиц. */
-outFor(p, kind, useS, useI){
+outFor(st, p, kind, useS, useI){
   const per = kind==='machine' ? this.perMachine.bind(this) : this.perExtractor.bind(this);
-  return useS*per(p,'s') + Math.min(useS, this.compOn(p,kind,'s'))
-       + useI*per(p,'i') + Math.min(useI, this.compOn(p,kind,'i'));
+  return useS*per(st,p,'s') + Math.min(useS, this.compOn(p,kind,'s'))
+       + useI*per(st,p,'i') + Math.min(useI, this.compOn(p,kind,'i'));
 },
 machineSlots(p){ return p.own.plant * MACHINES_PER_PLANT; },
 usableMachines(p){
+  if (p.wear){
+    const total = this.wWorking(p,'machine','s') + this.wWorking(p,'machine','i') + p.rent.machine;
+    return Math.min(total, this.wSlots(p));
+  }
   const total = p.own.machine.s + p.own.machine.i + p.rent.machine;
   return Math.min(total, this.machineSlots(p));
+},
+/* ---------- РЕСУРС ТЕХНИКИ ----------
+   Износ хранится в p.wear списками «сколько работ осталось» по каждой
+   карточке. Списки не обязаны совпадать с числом карточек: всё, что
+   меняет имущество (покупка, продажа, катастрофа, сделка), трогать их не
+   обязано. При чтении список приводится к числу карточек: новые
+   досчитываются свежими, лишние убираются САМЫЕ ИЗНОШЕННЫЕ — продают и
+   теряют в первую очередь худшее, а рынок получает карточку без износа.
+   Сделка между игроками — исключение: там износ переходит вместе с
+   карточкой (moveLeg), иначе продажа соседу была бы бесплатным ремонтом. */
+wearNew(d){
+  const U = (d && d.uses) || 10;
+  return {U:U, slots:!(d && d.plantSlots === false),
+          machine:{s:[],i:[]}, extractor:{s:[],i:[]}, truck:{s:[],i:[]}, fleet:{s:[],i:[]}, plant:[]};
+},
+wList(p, k, o){
+  const n = p.own[k][o] | 0, U = p.wear.U;
+  const a = (p.wear[k][o] || []).slice().sort((x,y)=>y-x);
+  while (a.length < n) a.unshift(U);
+  return a.slice(0, n);
+},
+pList(p){
+  const n = p.own.plant | 0, U = p.wear.U;
+  const sum = x => x.reduce((a,b)=>a+b,0);
+  const a = (p.wear.plant || []).map(x=>x.slice()).sort((x,y)=>sum(y)-sum(x));
+  while (a.length < n) a.unshift(new Array(MACHINES_PER_PLANT).fill(U));
+  return a.slice(0, n);
+},
+wWorking(p, k, o){ return p.wear ? this.wList(p,k,o).filter(x=>x>0).length : (p.own[k][o]|0); },
+wSlots(p){
+  if (!p.wear) return this.machineSlots(p);
+  if (!this.wPlantOn(p)) return this.machineSlots(p);
+  return this.pList(p).reduce((a,pl)=>a + pl.filter(x=>x>0).length, 0);
+},
+wPlantOn(p){ return p.wear && p.wear.slots !== false; },
+/* Отработать n карточек: изнашиваются самые потрёпанные из живых —
+   так их выбирает разумный хозяин, чтобы карточки выходили из строя по
+   одной, а не все разом. */
+wUse(p, k, o, n){
+  if (!p.wear || n <= 0) return;
+  const a = this.wList(p,k,o);
+  for (let i = a.length - 1; i >= 0 && n > 0; i--) if (a[i] > 0){ a[i]--; n--; }
+  p.wear[k][o] = a;
+},
+wUseSlots(p, n){
+  if (!this.wPlantOn(p) || n <= 0) return;
+  const pl = this.pList(p);
+  const cells = [];
+  pl.forEach((x,pi)=>x.forEach((v,si)=>{ if (v > 0) cells.push([v,pi,si]); }));
+  cells.sort((x,y)=>x[0]-y[0]);
+  for (let i = 0; i < cells.length && n > 0; i++){ pl[cells[i][1]][cells[i][2]]--; n--; }
+  p.wear.plant = pl;
+},
+/* ---------- АУКЦИОН НА ПОСЛЕДНЮЮ КАРТОЧКУ ---------- */
+auctionStep(st, start){
+  const a = E(st).auction || {};
+  return Math.max(1, Math.ceil(start * (a.step || 0.1)));
+},
+auctionOpen(st, p, key, n, start){
+  const [kind, origin] = key.split(':');
+  if (origin === 'i') st.market.imp[kind] -= n; else st.market[kind] -= n;   // лот снят с прилавка
+  const N = st.players.length, order = [];
+  for (let i = 1; i <= N; i++){ const q = st.players[(p.id + i) % N]; if (!q.out && q.id !== p.id) order.push(q.id); }
+  st.auction = {key:key, n:n, by:p.id, start:start, price:start, lead:p.id,
+                step:this.auctionStep(st, start), order:order, out:[], at:null, bids:0};
+  this.say(st, p.name + ' берёт последнее на рынке — ' + KIND[kind].short + (origin==='i'?' (имп.)':'') + ' ×' + n +
+    '. Торги! Начальная цена ' + start + ' тыс. руб.', 'ev');
+  this.auctionNext(st);
+  return st;
+},
+/* следующий по кругу, кто ещё торгуется и не держит ставку; нет таких — итог */
+auctionNext(st){
+  const A = st.auction;
+  const ring = [A.by].concat(A.order);
+  const live = ring.filter(id => A.out.indexOf(id) < 0 && id !== A.lead);
+  if (!live.length){ this.auctionClose(st); return; }
+  let i = A.at == null ? 0 : ring.indexOf(A.at);
+  for (let k = 0; k < ring.length; k++){
+    i = (i + 1) % ring.length;
+    const id = ring[i];
+    if (id === A.lead || A.out.indexOf(id) >= 0) continue;
+    A.at = id; return;
+  }
+  this.auctionClose(st);
+},
+auctionMove(st, p, a){
+  const A = st.auction;
+  if (!A || A.at !== p.id) return st;
+  if (a.type === 'BIDPASS'){
+    A.out.push(p.id);
+    this.say(st, p.name + ' пасует.', '');
+  } else {
+    const amt = a.amount | 0;
+    if (amt < A.price + A.step || amt > p.rub) return st;
+    A.price = amt; A.lead = p.id; A.bids++;
+    this.say(st, p.name + ' ставит ' + amt + ' тыс. руб.', 'ev');
+  }
+  this.auctionNext(st);
+  return st;
+},
+auctionClose(st){
+  const A = st.auction; st.auction = null;
+  const w = this.P(st, A.lead), buyer = this.P(st, A.by);
+  const [kind, origin] = A.key.split(':');
+  if (!w || w.out || w.rub < A.price){
+    /* платить нечем — лот возвращается на рынок */
+    if (origin === 'i') st.market.imp[kind] += A.n; else st.market[kind] += A.n;
+    this.say(st, 'Торги сорвались — лот вернулся на рынок.', 'bad');
+  } else {
+    w.rub -= A.price;
+    if (kind === 'plant') w.own.plant += A.n;
+    else if (kind === 'computer') w.own.computer += A.n;
+    else w.own[kind][origin] += A.n;
+    this.compFix(w);
+    this.say(st, 'Торги: ' + KIND[kind].short + (origin==='i'?' (имп.)':'') + ' ×' + A.n + ' уходит ' + w.name +
+      ' за ' + A.price + ' тыс. руб.' + (w.id !== A.by ? ' ' + buyer.name + ' остаётся ни с чем — ход потрачен.' : ''), 'ev');
+  }
+  /* ход «Покупка» заканчивается вместе с торгами */
+  if (st.cur === A.by) this.endTurn(st);
+},
+/* Сколько стоит отремонтировать одну карточку с остатком left. */
+repairCost(st, kind, origin, left){
+  const d = E(st).durab; if (!d) return 0;
+  const U = d.uses || 10, full = this.price(st, kind, origin, 'buy') * (d.repair || 0.5);
+  const part = d.mode === 'prop' ? full * (U - left) / U : full;
+  return Math.max(1, Math.ceil(part - 1e-9));
+},
+/* Что можно отремонтировать: по каждому ключу — остатки карточек, худшие первыми. */
+wRepairable(p){
+  const out = {};
+  if (!p.wear) return out;
+  for (const k of ['machine','extractor','truck','fleet']) for (const o of ['s','i']){
+    const a = this.wList(p,k,o).filter(x=>x < p.wear.U).sort((x,y)=>x-y);
+    if (a.length) out[k+':'+o] = a;
+  }
+  if (this.wPlantOn(p)){
+    const a = this.pList(p).map(x=>Math.min.apply(null, x)).filter(x=>x < p.wear.U).sort((x,y)=>x-y);
+    if (a.length) out['plant:s'] = a;
+  }
+  return out;
 },
 /* В рейсе работает только уехавший транспорт; дома — весь парк.
    Старые сохранения без поля away ведут себя как раньше. */
@@ -2546,7 +3005,9 @@ transportOf(p){ return p.away || p.own; },
 capOf(p, set, kind){
   let c = 0;
   for (const o of ['s','i']){
-    const n = Math.max(0, set[kind][o]|0);
+    /* Ресурс снимается при выезде за весь рейс туда-обратно: машина, которая
+       в дороге дошла до нуля, домой всё равно довезёт. Дома сдохшая не едет. */
+    const n = Math.max(0, Math.min(set[kind][o]|0, (p.wear && p.loc === 'ussr') ? this.wWorking(p, kind, o) : Infinity));
     /* Каждая карточка транспорта своя: на одной компьютер стоит, на другой
        нет. Если набор говорит, сколько компьютеров в нём, — верим ему;
        иначе считаем, что поехали лучшие машины (так было до выбора). */
@@ -2575,8 +3036,9 @@ capOfSet(p, set, cont){
 /* Полный парк, доступный к отправке на этот континент. */
 fleetHome(p, cont){
   const C = CONTINENTS[cont];
-  return {truck:{s:C && C.byTruck ? p.own.truck.s : 0, i:C && C.byTruck ? p.own.truck.i : 0},
-          fleet:{s:C && C.byFleet ? p.own.fleet.s : 0, i:C && C.byFleet ? p.own.fleet.i : 0}};
+  const w = (k,o) => this.wWorking(p, k, o);
+  return {truck:{s:C && C.byTruck ? w('truck','s') : 0, i:C && C.byTruck ? w('truck','i') : 0},
+          fleet:{s:C && C.byFleet ? w('fleet','s') : 0, i:C && C.byFleet ? w('fleet','i') : 0}};
 },
 capacityFor(p, cont){
   // Считаем только тот транспорт, который туда доходит.
@@ -2811,12 +3273,18 @@ endTurn(st){
     if (now <= was){
       st.turn++;
       this.demandTick(st);
-      /* Инфляция идёт сама по себе. Без этого стол, где никто не вывозит
+      this.homeTick(st);
+      /* Курс ползёт сам по себе. Без этого стол, где никто не вывозит
          и не покупает валюту, не двигает индикатор вообще и партия не
-         кончается никогда — проверено прогонами. */
+         кончается никогда — проверено прогонами (tools/idlegame.js).
+         Запись в журнал только при редком шаге: в классике шаг каждый
+         круг, и строка на каждом круге превратила бы журнал в кашу —
+         там этот ход и так виден по самому индикатору. */
       const idle = E(st).idleRounds;
       if (idle && st.turn % idle === 0 && !st.over){
-        this.say(st, 'Цены подросли сами собой — гривня слабеет без всякой торговли.', 'ev');
+        if (idle >= 4) this.say(st, E(st).inflating
+          ? 'Цены подросли сами собой — гривня слабеет без всякой торговли.'
+          : 'Конверсия идёт своим ходом — цены сползают вниз без всякой торговли.', 'ev');
         this.advance(st, 1);
       }
     }
@@ -2876,6 +3344,11 @@ apply(st, a){
     this.endTurn(st);
     if (a.by !== st.cur) return st;
   }
+  /* Торги: пока идут, всё остальное ждёт. Ставят по очереди торгов, а не хода. */
+  if (st.auction){
+    if (a.type === 'BID' || a.type === 'BIDPASS') return this.auctionMove(st, p, a);
+    return st;
+  }
   if (!isFree && a.by !== st.cur) return st;      // ход только в свою очередь
 
   switch (a.type){
@@ -2906,9 +3379,21 @@ apply(st, a){
         cost += n * this.price(st, kind, origin, 'buy');
       }
       if (!ok || cost > p.rub) return st;
+      /* последняя карточка вида — на торги (1993) */
+      let lot = null;
+      if (E(st).auction){
+        for (const key in list){
+          const n = list[key]|0; if (n<=0) continue;
+          const [kind, origin] = key.split(':');
+          if (!KIND[kind] || !KIND[kind].card) continue;
+          const stock = origin==='i' ? (st.market.imp[kind]||0) : st.market[kind];
+          if (stock != null && n === stock){ lot = {key:key, n:n}; break; }
+        }
+      }
       const parts = [];
       for (const key in list){
         const n = list[key]|0; if (n<=0) continue;
+        if (lot && key === lot.key) continue;
         const [kind, origin] = key.split(':');
         if (origin==='i') st.market.imp[kind] -= n;
         else if (st.market[kind] != null) st.market[kind] -= n;
@@ -2920,6 +3405,14 @@ apply(st, a){
         parts.push(KIND[kind].short + (origin==='i'?' (имп.)':'') + ' ×' + n);
       }
       this.compFix(p);
+      if (lot){
+        const [lk, lo] = lot.key.split(':');
+        const start = lot.n * this.price(st, lk, lo, 'buy');
+        cost -= start;
+        if (parts.length){ p.rub -= cost; this.say(st, p.name + ' покупает: ' + parts.join(', ') + ' за ' + cost + ' тыс. руб.', ''); }
+        this.auctionOpen(st, p, lot.key, lot.n, start);
+        break;                                   // ход закончится вместе с торгами
+      }
       p.rub -= cost;
       this.say(st, p.name + ' покупает: ' + parts.join(', ') + ' за ' + cost + ' тыс. руб.', '');
     } else {
@@ -2943,13 +3436,15 @@ apply(st, a){
   /* ---------- ДОБЫЧА СЫРЬЯ ---------- */
   case 'EXTRACT': {
     if (p.loc !== 'ussr') return st;
-    const useS = Math.min(a.s|0, p.own.extractor.s + p.rent.extractor);
-    const useI = Math.min(a.i|0, p.own.extractor.i);
+    const useS = Math.min(a.s|0, this.wWorking(p,'extractor','s') + p.rent.extractor);
+    const useI = Math.min(a.i|0, this.wWorking(p,'extractor','i'));
     const n = useS + useI; if (n <= 0) return st;
-    const cost = n * this.extractCost(st);
+    const cost = this.workRun(st, 'extract', useS, useI);
     if (cost > p.rub) return st;
-    const out = this.outFor(p, 'extractor', useS, useI);
+    const out = this.outFor(st, p, 'extractor', useS, useI);
     p.rub -= cost; p.raw += out;
+    this.wUse(p, 'extractor', 's', Math.min(useS, this.wWorking(p,'extractor','s')));
+    this.wUse(p, 'extractor', 'i', useI);
     this.say(st, p.name + ' добывает ' + LOTS(out) + ' сырья (расход ' + cost + ' тыс. руб.).', '');
     this.endTurn(st); break;
   }
@@ -2957,16 +3452,57 @@ apply(st, a){
   /* ---------- ПРОИЗВОДСТВО ---------- */
   case 'PRODUCE': {
     if (p.loc !== 'ussr') return st;
-    const slots = this.machineSlots(p);
-    let useS = Math.min(a.s|0, p.own.machine.s + p.rent.machine);
-    let useI = Math.min(a.i|0, p.own.machine.i);
+    const slots = this.wSlots(p);
+    let useS = Math.min(a.s|0, this.wWorking(p,'machine','s') + p.rent.machine);
+    let useI = Math.min(a.i|0, this.wWorking(p,'machine','i'));
     if (useS + useI > slots){ useI = Math.min(useI, slots); useS = Math.min(useS, slots - useI); }
     const n = useS + useI; if (n <= 0) return st;
-    const cost = n * this.produceCost(st);
-    const out = this.outFor(p, 'machine', useS, useI);
+    const cost = this.workRun(st, 'produce', useS, useI);
+    const out = this.outFor(st, p, 'machine', useS, useI);
     if (cost > p.rub || out > p.raw) return st;
     p.rub -= cost; p.raw -= out; p.goods += out;
+    this.wUse(p, 'machine', 's', Math.min(useS, this.wWorking(p,'machine','s')));
+    this.wUse(p, 'machine', 'i', useI);
+    this.wUseSlots(p, n);
     this.say(st, p.name + ' производит ' + LOTS(out) + ' товара (расход ' + cost + ' тыс. руб.).', '');
+    this.endTurn(st); break;
+  }
+
+  /* ---------- РЕМОНТ ----------
+     Ход, как «Покупка»: выбранные карточки чинятся полностью, за каждую
+     — доля цены покупки по нынешнему курсу. Чинить можно и не дожидаясь
+     полного износа. a.items: {'machine:s':2, 'plant:s':1, ...} — сколько
+     карточек этого вида чинить; берутся самые изношенные. */
+  case 'REPAIR': {
+    if (!p.wear || !E(st).durab || p.loc !== 'ussr') return st;
+    if ((p.owed || 0) > 0) return st;
+    const can = this.wRepairable(p);
+    let cost = 0; const plan = [];
+    for (const key in (a.items || {})){
+      const n = a.items[key] | 0; if (n <= 0) continue;
+      const list = can[key]; if (!list) continue;
+      const [kind, origin] = key.split(':');
+      const take = list.slice(0, n);
+      take.forEach(left => { cost += this.repairCost(st, kind, origin, left); });
+      plan.push([kind, origin, take.length]);
+    }
+    if (!plan.length || cost > p.rub) return st;
+    const U = p.wear.U, parts = [];
+    for (const [kind, origin, n] of plan){
+      if (kind === 'plant'){
+        const pl = this.pList(p);
+        pl.sort((x,y)=>Math.min.apply(null,x) - Math.min.apply(null,y));
+        for (let i = 0; i < n; i++) pl[i] = pl[i].map(()=>U);
+        p.wear.plant = pl;
+      } else {
+        const l = this.wList(p, kind, origin).sort((x,y)=>x-y);
+        for (let i = 0; i < n; i++) l[i] = U;
+        p.wear[kind][origin] = l;
+      }
+      parts.push(KIND[kind].short + (origin === 'i' ? ' (имп.)' : '') + ' ×' + n);
+    }
+    p.rub -= cost;
+    this.say(st, p.name + ' ремонтирует: ' + parts.join(', ') + ' за ' + cost + ' тыс. руб.', '');
     this.endTurn(st); break;
   }
 
@@ -2985,7 +3521,17 @@ apply(st, a){
       for (const key in list){
         const n = list[key]|0; if (n<=0) continue;
         const [kind, origin] = key.split(':');
-        gain += n * this.price(st, kind, origin, 'sell');
+        /* Если внутренний рынок насыщается, каждая партия оценивается по
+           тому уровню, который на неё пришёлся: сдать двадцать разом уже
+           не то же самое, что сдать двадцать по одной. */
+        if (this.hasHomeDemand(st) && (kind==='goods' || kind==='raw')){
+          const cfg = E(st).homeDemand;
+          const prices = this.homePreview(st, kind, origin, n);
+          gain += prices.reduce((a,b)=>a+b, 0);
+          st.home[kind] = Math.max(0, this.homeLevel(st, kind) - n / cfg.per);
+        } else {
+          gain += n * this.price(st, kind, origin, 'sell');
+        }
         if (kind==='raw'){ p.raw -= n; }
         else if (kind==='goods'){ p.goods -= n; }
         else if (kind==='plant'){ p.own.plant -= n; st.market.plant += n; }
@@ -3194,6 +3740,9 @@ apply(st, a){
     }
     p.rub -= fee;
     if (fee>0) this.say(st, p.name + ' нанимает государственный транспорт за ' + fee + ' тыс. руб.', '');
+    /* ресурс: деление за рейс туда-обратно снимается при выезде */
+    if (p.wear && p.loc === 'ussr' && p.away && E(st).durab && E(st).durab.transport !== false)
+      for (const k of ['truck','fleet']) for (const o of ['s','i']) this.wUse(p, k, o, p.away[k][o]|0);
 
     // карта «События в пути»
     if (!st.deck.length){ st.deck = shuffle(st, st.discard); st.discard = []; }
@@ -3204,7 +3753,50 @@ apply(st, a){
     const note = s => st.lastEvent.notes.push(s);
     this.say(st, p.name + ' — карта в пути: ' + ev.txt, 'ev');
 
-    if (ev.crash){
+    /* ПО СУШЕ КАТАСТРОФЫ НЕ БЫВАЕТ (ECON.crashLand, идея Nik'а).
+       Мост не выдерживает под кораблём, а не под грузовиком: рейс, в
+       котором идёт только автотранспорт, катастрофа обходит стороной.
+       Смысл — развести риск и выручку по маршрутам. Станки лежат в
+       Европе, оборудование в Азии, и туда ходит ТОЛЬКО авто; места в
+       трюме оттуда дешевле вдвое-вчетверо, поэтому до сих пор никто
+       туда не ездил и импортной производственной техники в экономике
+       не было вовсе. Если суша спокойна, а море забирает парк целиком,
+       дешёвый рейс за станками начинает окупаться риском.
+       Карту всё равно считаем вытянутой и колоду тасуем — иначе
+       «Катастрофа» зависала бы в колоде и копила вероятность. */
+    if (ev.crash && E(st).crashLand && this.landTrip(st, p, dest)){
+      st.deck = shuffle(st, buildDeck(st)); st.discard = [];
+      note('Мост выдержал: по суше катастрофы не бывает. Колода перетасована.');
+      this.say(st, p.name + ' — мост заскрипел, но выдержал: по суше обходится.', '');
+    } else if (ev.crash && E(st).crashInsure){
+      /* СТРАХОВОЙ ВАРИАНТ КАТАСТРОФЫ (вместо печатного правила).
+         Гибнет только груз, и за свой груз платят долю crashShare от того,
+         что за него дал бы внутренний рынок. Государственный груз не
+         возмещается — он и не ваш, деньги за перевозку уже получены.
+         Парк уцелел и возвращается домой; индикатор курса не двигается,
+         потому что границу этот груз так и не пересёк. */
+      st.deck = shuffle(st, buildDeck(st)); st.discard = [];
+      const lost = p.cargo.length;
+      const share = E(st).crashShare;
+      let pay = 0, mine = 0;
+      for (let i = p.cargo.length - 1; i >= 0; i--){
+        const c = p.cargo[i];
+        if (c.state === 'own'){
+          pay += Math.round(this.price(st, c.kind, c.origin, 'sell') * share);
+          mine++;
+        }
+        if (c.origin === 'i') st.market.imp[c.kind] = (st.market.imp[c.kind] || 0) + 1;
+        else if (st.market[c.kind] != null) st.market[c.kind] += 1;
+        p.cargo.splice(i, 1);
+      }
+      p.rub += pay;
+      p.loc = 'ussr'; p.away = null;
+      note('Груз потерян (' + lost + '), парк уцелел и вернулся домой. ' +
+           (pay ? 'Возмещение за свой груз (' + mine + ') — ' + pay + ' тыс.' : 'Своего груза не было — возмещать нечего.') +
+           ' Индикатор курса не сдвинулся. Колода перетасована.');
+      this.say(st, p.name + ' — КАТАСТРОФА. Груз потерян' +
+           (pay ? ', возмещение ' + pay + ' тыс.' : '') + '; транспорт вернулся домой.', 'bad');
+    } else if (ev.crash){
       st.deck = shuffle(st, buildDeck(st)); st.discard = [];
       const lost = p.cargo.length;
       /* СТРАХОВКА. Импорт гибнет всегда — заново его не завезёшь. А своё,
@@ -3639,6 +4231,18 @@ moveLeg(st, from, to, leg){
   for (const key in (leg.items||{})){
     const n = leg.items[key]|0; if (n<=0) continue;
     const [kind, origin] = key.split(':');
+    /* ресурс уходит вместе с карточкой — отдают худшие */
+    if (from.wear && to.wear && kind !== 'raw' && kind !== 'goods' && kind !== 'computer'){
+      if (kind === 'plant'){
+        const a = this.pList(from), b = this.pList(to);
+        const give = a.splice(a.length - n, n);
+        from.wear.plant = a; to.wear.plant = b.concat(give);
+      } else {
+        const a = this.wList(from, kind, origin), b = this.wList(to, kind, origin);
+        const give = a.splice(a.length - n, n);
+        from.wear[kind][origin] = a; to.wear[kind][origin] = b.concat(give);
+      }
+    }
     if (kind==='raw'){ from.raw-=n; to.raw+=n; }
     else if (kind==='goods'){ from.goods-=n; to.goods+=n; }
     else if (kind==='plant'){ from.own.plant-=n; to.own.plant+=n; }
@@ -3722,6 +4326,11 @@ const Bots = {
     clearTimeout(this.timer);
     if (!S || S.over) return;
     if (typeof Net !== 'undefined' && Net.active() && !Net.isHost()) return;   // боты живут только у хозяина
+    if (S.auction){
+      const q = Rules.P(S, S.auction.at);
+      if (q && q.bot) this.timer = setTimeout(()=>this.act(), 650);
+      return;                                  // живой торгуется в окне торгов
+    }
     if (UI.blocking()){ this.timer = setTimeout(()=>this.schedule(), 500); return; }
     const p = Rules.P(S, S.cur);
     if (p && p.bot && !p.out) this.timer = setTimeout(()=>this.act(), 850);
@@ -3742,6 +4351,22 @@ const Bots = {
       const sell = Rules.price(st, kind, origin, 'sell');
       const buy  = Rules.price(st, kind, origin, 'buy');
       let unit = sell;
+      /* Импортная техника стоит владельцу не прейскуранта, а того, что
+         заработает: покупатель ценит нужные штуки по своей ценности (но не
+         дороже рынка), отдающий не отдаёт работающее по цене сдачи. */
+      if (forP && origin === 'i' && this.IMP_CONT[kind] && this.imp93(st)){
+        if (!mine){
+          const useful = Math.min(n, this.impWant(st, forP, kind, this.level(st, forP)));
+          const iv = this.impValue(st, forP, kind);
+          const u = (useful > 0 && iv > sell) ? Math.min(buy, iv) : sell;
+          v += useful * u + (n - useful) * sell;
+        } else {
+          const spare = Math.min(n, this.impSurplus(st, forP)[kind] | 0);
+          const kv = Math.max(sell, this.impValue(st, forP, kind, true));
+          v += spare * sell + (n - spare) * kv;
+        }
+        continue;
+      }
       if (!mine && forP && this.needs(st, forP, kind)){
         /* нужное дешевле рынка — прямая выгода; но налог на содержание
            отнимает часть ценности, поэтому лишнего не берём */
@@ -3830,7 +4455,7 @@ const Bots = {
   },
 
   react(){
-    if (!S || S.over) return;
+    if (!S || S.over || S.auction) return;
     this.tidyOffers();
     for (const o of S.offers.slice()){
       const cands = S.players.filter(q=>q.bot && !q.out && q.id!==o.from && (o.to===-1 || o.to===q.id));
@@ -3839,7 +4464,24 @@ const Bots = {
         const gain = this.val(S, o.give, b, false), cost = this.val(S, o.want, b, true);
         /* и денег после сделки должно остаться на налог с работой */
         const rubOut = (o.want.rub|0);
-        if (gain >= cost * 1.05 && gain - cost >= 2 && b.rub - rubOut >= this.burn(S, b)){
+        /* С кем имеем дело. Лидеру помогать незачем: с ним сходимся только
+           если сделка заведомо наша. С отстающим — охотно. */
+        const rFrom = this.rankOf(S, Rules.P(S, o.from)), rMe = this.rankOf(S, b);
+        /* Но нужда сильнее принципа: хлеб покупают и у самого богатого
+           пекаря. Без этой оговорки производитель из принципа не брал
+           сырьё у лидера и вставал — 591 против 760 даже без торговли. */
+        const must = Object.keys(o.give.items || {}).some(k=>this.urgent(S, b, k.split(':')[0]));
+        const strict = must ? 1.05
+                     : (rFrom < rMe) ? 1.05 + 0.30 * (rMe - rFrom) : 1.02;
+        /* Сэкономленный ход считаем деньгами ТОЛЬКО в торговой услуге:
+           там продавцу платят заведомо ниже банка, и без хода сделка
+           выглядит убыточной. В обычной сделке цена и так выше банковской,
+           прибавка там не нужна и только раздувает домашнюю связку. */
+        const service = /Торговая услуга/.test(o.note || '') &&
+                        Object.keys(o.want.items || {}).length > 0 && (o.give.rub|0) > 0;
+        const bonus = service ? Math.round(this.turnValue(S, b) / 2) : 0;
+        if (gain + bonus >= cost * strict && gain + bonus - cost >= 2 &&
+            b.rub - rubOut >= this.burn(S, b)){
           Transport.send({type:'ACCEPT', by:b.id, id:o.id});
           return;
         }
@@ -3869,7 +4511,16 @@ const Bots = {
          это мусор в панели и ноль шансов, что кто-то успеет принять.
          Раньше на 434 выставленных приходилось 400 снятых. */
       const age = S.turn - (o.turn | 0);
-      if (!dead && age >= 3){
+      if (!dead && o.imp){
+        const qty = (o.want.items[o.imp + ':i'] | 0) || 1;
+        const lv = this.level(S, b);
+        if (this.impWant(S, b, o.imp, lv) < qty) dead = true;            // места больше нет
+        else if (this.impValue(S, b, o.imp) < (o.give.rub | 0) / qty) dead = true;
+        /* директор: лежит на рынке не дороже заказа — купит сам */
+        else if (lv === 'hard' && (S.market.imp[o.imp] | 0) > 0 &&
+                 Rules.price(S, o.imp, 'i', 'buy') * qty <= (o.give.rub | 0)) dead = true;
+      }
+      if (!dead && !o.imp && age >= 3){
         /* просил вещь и уже раздобыл её сам */
         if (!Object.keys(o.give.items||{}).length && (o.give.rub|0) > 0){
           const want = Object.keys(o.want.items||{})[0];
@@ -3885,6 +4536,12 @@ const Bots = {
          наперёд и ждёт своего покупателя. Снимаем только то, что стало
          невыполнимым или ненужным. Единственное исключение — смена курса:
          цена в предложении относилась к прежним деньгам. */
+      /* Но деньги под обещание теперь зарезервированы, и вечно висящая
+         заявка морозит кошелёк: производитель переставал покупать сырьё
+         и проваливался вдвое. Денежная заявка живёт десять кругов —
+         этого хватает на рейс в Европу и обратно, дальше снимаем. */
+      if (!dead && age >= 10 && (o.give.rub | 0) > 0 &&
+          !Object.keys(o.give.items || {}).length) dead = true;
       if (!dead && o.course != null && o.course !== S.course) dead = true;
       if (dead) Transport.send({type:'CANCEL', by:b.id, id:o.id});
     }
@@ -3894,18 +4551,32 @@ const Bots = {
     if (!S || S.over) return;
     for (const b of S.players){
       if (!b.bot || b.out) continue;
-      if (S.offers.some(o=>o.from===b.id)) continue;
       if (b.loc !== 'ussr') continue;
+      /* Раньше у бота могло висеть РОВНО ОДНО предложение, и оно всегда
+         было занято распродажей излишков — до заявки на покупку очередь
+         не доходила никогда. Перевозчик из-за этого не просил товар и
+         каждый рейс терял ход на поход к банкиру. Теперь два: одно
+         «продам», одно «куплю». Больше двух — это уже спам в панели. */
+      const mine = S.offers.filter(o=>o.from === b.id);
+      /* Свой заказ перебили или его никто не везёт — снимаем и выставляем
+         дороже (новая цена ждёт в b.impAsk). */
+      const myOrd = mine.find(o=>o.imp);
+      if (myOrd && this.imp93(S) && this.rebid(S, b, myOrd)){
+        Transport.send({type:'CANCEL', by:b.id, id:myOrd.id});
+        continue;
+      }
+      if (mine.length >= 2) continue;
+      const isBuy = o => (o.give.rub|0) > 0 && !Object.keys(o.give.items||{}).length;
+      const hasBuy  = mine.some(isBuy);
+      const hasSell = mine.some(o=>!isBuy(o));
       /* СНАЧАЛА избавляемся от того, что не работает и ест налог:
          сдать игроку выгоднее, чем рынку — рынок покупает дешевле. */
-      const idle = this.idle(S, b);
+      const idle = hasSell ? {} : this.idle(S, b);
       const keys = Object.keys(idle);
       if (keys.length){
         const k = keys[0], n = idle[k];
         const [kind, orig] = k.split(':');
-        const sell = Rules.price(S, kind, orig, 'sell');
-        const buy  = Rules.price(S, kind, orig, 'buy');
-        const price = Math.max(1, Math.round((sell + buy) / 2));   // между рынком и рынком
+        const price = this.dealPrice(S, b, kind, orig, true);   // в коридоре «сдача … покупка»
         const tax = C_ECON(S).upkeep ? ' Содержание съедает деньги каждый ход.' : '';
         Transport.send({type:'OFFER', by:b.id, offer:{
           to:-1, give:{rub:0,usd:0,note:0,items:{[k]:n}},
@@ -3913,15 +4584,18 @@ const Bots = {
           note:'Простаивает — отдам дешевле рынка.' + tax}});
         return;
       }
-      if (b.raw >= 4 && b.role === 'miner'){
-        const n = Math.min(b.raw, 5), pr = Math.max(1, Math.round(Rules.price(S,'raw','s','buy')*0.8));
+      /* заказ на импорт важнее сбыта излишков: он задаёт чужой маршрут */
+      const ord = hasBuy ? null : this.importOrder(S, b);
+      if (ord){ delete b.impAsk; Transport.send({type:'OFFER', by:b.id, offer:ord}); return; }
+      if (!hasSell && b.raw >= 4 && b.role === 'miner'){
+        const n = Math.min(b.raw, 5), pr = this.dealPrice(S, b, 'raw', 's', true);
         Transport.send({type:'OFFER', by:b.id, offer:{
           to:-1, give:{rub:0,usd:0,note:0,items:{'raw:s':n}}, want:{rub:n*pr,usd:0,note:0,items:{}},
           note:'Сырьё дешевле рынка — берите, не теряя хода.'}});
         return;
       }
-      if (b.goods >= 3 && b.role==='producer'){
-        const n = Math.min(b.goods, 4), pr = Math.max(1, Math.round(Rules.price(S,'goods','s','buy')*0.8));
+      if (!hasSell && b.goods >= 3 && b.role==='producer'){
+        const n = Math.min(b.goods, 4), pr = this.dealPrice(S, b, 'goods', 's', true);
         Transport.send({type:'OFFER', by:b.id, offer:{
           to:-1, give:{rub:0,usd:0,note:0,items:{'goods:s':n}}, want:{rub:n*pr,usd:0,note:0,items:{}},
           note:'Товар перевозчикам, дешевле рынка.'}});
@@ -3932,19 +4606,694 @@ const Bots = {
          это самая живая часть настолки. Цена — между рыночной продажей и
          рыночной покупкой: продавцу выгоднее, чем сдать банку, покупателю
          дешевле, чем взять с рынка. Выигрывают оба, ход не тратится. */
-      const bid = this.wants(S, b);
+      if (!hasBuy){
+        const svc = this.serviceBid(S, b);
+        if (svc){ Transport.send({type:'OFFER', by:b.id, offer:svc}); return; }
+      }
+      const bid = hasBuy ? null : this.wants(S, b);
       if (bid) { Transport.send({type:'OFFER', by:b.id, offer:bid}); return; }
     }
   },
+  /* Сколько единица техники приносит ВЛАДЕЛЬЦУ за ход. Это не та цена,
+     по которой её перепродают: станок ценен тем, что делает, а не тем,
+     за сколько его возьмёт банк. На первом курсе 1993 советский станок
+     приносит ровно 0 (товар 4 − сырьё 2 − работа 2), а импортный 2:
+     работа платится за станок, а не за партию, поэтому удвоенный выпуск
+     не удваивает расход. Отсюда и готовность платить за импорт больше
+     рынка — ради этого в правилах и написано «есть смысл заплатить
+     перевозчикам, чтобы они поехали именно в Европу за станками». */
+  yieldOf(st, kind, origin){
+    const n = Rules.perVehicle ? null : null;   // заглушка не нужна, читаем напрямую
+    if (kind === 'machine'){
+      const out = origin==='i' ? 2 : 1;
+      return out * Rules.price(st,'goods','s','sell')
+           - out * Rules.price(st,'raw','s','buy') - Rules.produceCost(st);
+    }
+    if (kind === 'extractor'){
+      const out = origin==='i' ? 2 : 1;
+      return out * Rules.price(st,'raw','s','sell') - Rules.extractCost(st);
+    }
+    return 0;
+  },
+  /* Потолок, выше которого бот за вещь не заплатит: несколько ходов её
+     же прибыли, но не дороже двух рыночных цен — чтобы не было торгов
+     до небес на поздних курсах. */
+  payCap(st, b, kind, origin){
+    const mk = Rules.price(st, kind, origin, 'buy');
+    const y  = this.yieldOf(st, kind, origin);
+    /* Восемь ходов её же прибыли, но не больше трёх рыночных цен.
+       ПРОВЕРЕНО И ОТКЛОНЕНО: платить «рынок плюс три фрахта», чтобы заказ
+       оплачивал сам рейс. На дорогих вещах надбавка выходит огромной
+       (импортный компьютер в классике стоит 300, надбавка 30 — и это ещё
+       скромно), вольный бот разорялся на заказах и заканчивал партию
+       с −126, а перевозчику это всё равно не помогло: 646 против 649. */
+    return Math.max(mk + 2, Math.min(mk * 3, Math.round(y * 8)));
+  },
+
+  /* Самая дорогая открытая заявка на эту импортную вещь: сколько рублей
+     за штуку дают и сколько штук возьмут. Перевозчик смотрит сюда, когда
+     выбирает, куда ехать: рынок за станок даёт шесть, а заказчик — двадцать,
+     и ровно эта разница делает рейс в Европу осмысленным. */
+  bestBid(st, p, kind){
+    let unit = 0, qty = 0;
+    for (const o of (st.offers || [])){
+      if (o.from === p.id) continue;
+      if (o.to !== -1 && o.to !== p.id) continue;
+      const n = (o.want && o.want.items && o.want.items[kind + ':i']) | 0;
+      if (n <= 0) continue;
+      if (Object.keys(o.give.items || {}).length) continue;   // платят вещами — не считаем
+      const rub = (o.give.rub | 0);
+      if (rub <= 0) continue;
+      const per = Math.floor(rub / n);
+      if (per > unit){ unit = per; qty = n; }
+    }
+    return {unit:unit, qty:qty};
+  },
+
+  /* =====================================================================
+     МОРСКАЯ ПЕТЛЯ ДЛЯ КЛАССИКИ (директор-перевозчик, 14.11.2026).
+     Специалист-сценарий (tools/eight.js, OPP=pro) выигрывал у семи
+     директоров 6 партий из 12 с медианой 434 против 219 у ботов-перевозчиков
+     той же роли. Разбор ходов: бот тратил 15% ходов на покупку машин,
+     возил по суше по одной партии, оставлял себе привезённые суда и
+     компьютеры, а после катастрофы сидел без дела. Петля специалиста проще:
+       · дома — всё привезённое в деньги (импортные суда — только до трюма 6);
+       · нет судна — купить, не хватает — ссуда;
+       · все деньги — в товар до полного трюма;
+       · плыть туда, где привезённое продастся дороже всего;
+       · за границей — сдать товар, на все доллары взять импорт, домой.
+     Возвращает null, когда петля не знает, что делать: тогда — общая политика.
+     ===================================================================== */
+  seaLoop(st, p){
+    const id = p.id, bp = k => Rules.price(st, k, 's', 'buy');
+    const SEA = ['africa','australia','america'];
+    if (p.loc !== 'ussr') return null;                    // за границей — общий ход директора
+    if (Rules.unloadable(p) > 0) return {type:'UNLOAD', by:id};
+    const per = Rules.perVehicle('fleet', 'i');
+    const wantI = Math.max(0, Math.min(p.own.fleet.i, Math.ceil(Math.max(0, 6 - p.own.fleet.s * 2) / per)));
+    const sell = {}; let any = 0;
+    for (const k of ['extractor','machine','truck','fleet']){
+      let n = p.own[k].i; if (k === 'fleet') n = Math.max(0, n - wantI);
+      if (n > 0){ sell[k + ':i'] = n; any += n; }
+    }
+    if (p.own.computer > 0){ sell['computer:i'] = p.own.computer; any += p.own.computer; }
+    if (any) return {type:'SELL', by:id, items:sell};
+    if (!p.own.fleet.s && !p.own.fleet.i){
+      if (st.market.fleet <= 0) return null;
+      if (p.rub >= bp('fleet')) return {type:'BUY', by:id, items:{'fleet:s':1}};
+      if (p.debts === 0 && Rules.canLoan(st)) return {type:'LOAN', by:id};
+      if (p.goods > 0) return {type:'SELL', by:id, items:{'goods:s':p.goods}};
+      return null;
+    }
+    let hold = 0; for (const k of SEA) hold = Math.max(hold, Rules.capacityFor(p, k));
+    const onBoard = p.cargo.length, gp = bp('goods');
+    const room = Math.max(0, hold - onBoard - p.goods);
+    if (room > 0){
+      const n = Math.min(room, Math.floor(p.rub / gp));
+      if (n > 0) return {type:'BUY', by:id, items:{'goods:s':n}};
+      if (p.goods === 0 && onBoard === 0 && p.debts === 0 && Rules.canLoan(st)) return {type:'LOAN', by:id};
+    }
+    if (p.goods === 0 && onBoard === 0) return null;
+    let best = null;
+    for (const k of SEA){
+      const kh = Rules.capacityFor(p, k); if (!kh) continue;
+      const take = Math.max(0, Math.min(p.goods, kh - onBoard));
+      const units = onBoard + take;
+      if (Rules.travelFee(st, p, k, units) > p.rub) continue;
+      const kind = CONTINENTS[k].kind, price = Rules.usdPrice(st, kind) || 1;
+      const n = Math.min(kh, Math.floor((units * Rules.usdPrice(st, 'goods') + p.usd) / price), st.continents[k].stock);
+      const gain = n * Rules.price(st, kind, 'i', 'sell');
+      if (!best || gain > best.gain) best = {k:k, take:take, gain:gain};
+    }
+    if (!best) return null;
+    return {type:'TRAVEL', by:id, dest:best.k, take:best.take};
+  },
+
+  /* =====================================================================
+     ТОРГИ ЗА ПОСЛЕДНЮЮ КАРТОЧКУ (1993). Сколько лот стоит этому боту:
+     нужные штуки — по тому, что заработают (как у импорта: прибавка
+     выпуска за оставшиеся ходы плюс остаток цены), остальное — по цене
+     сдачи (дороже покупки за него никто не даст, так что лишнего бот не
+     покупает). Покупатель ценит лот не ниже цены, по которой сам решил брать.
+     · бухгалтер — дальше рыночной цены не идёт;
+     · финдиректор — до 90% своей оценки;
+     · директор — до оценки, всегда минимальным шагом; если держит ставку
+       лидер стола, перебивает его до рыночной цены даже без нужды:
+       перепродать потом можно, потеряв лишь разницу цен, а лидер без
+       последнего завода или судна теряет больше.
+     ===================================================================== */
+  lotValue(st, b, kind, origin, n){
+    const sell = Rules.price(st, kind, origin, 'sell'), buy = Rules.price(st, kind, origin, 'buy');
+    let useful = 0, per = 0;
+    if (kind === 'machine' || kind === 'extractor'){
+      const r = this.impRoom(st, b, kind);
+      if (origin === 'i'){ useful = Math.min(n, r.free + r.repl); per = this.impValue(st, b, kind); }
+      else {
+        useful = Math.min(n, r.free);
+        const H = this.impHorizon(st), keep = this.resKeep(st, kind);
+        per = Math.round(Math.max(0, this.yieldOf(st, kind, 's')) * H + sell * keep);
+        /* добытчику без оборудования и производителю без станков — это вход в дело */
+        if (kind === 'extractor' && b.role === 'miner' && b.own.extractor.s + b.own.extractor.i === 0){ useful = Math.min(n, 2); per = Math.max(per, buy * 1.5); }
+        if (kind === 'machine' && b.own.plant && b.own.machine.s + b.own.machine.i === 0){ useful = Math.min(n, 2); per = Math.max(per, buy * 1.5); }
+      }
+    } else if (kind === 'plant'){
+      const mach = b.own.machine.s + b.own.machine.i;
+      const wants = (b.role === 'producer' && !b.own.plant) || mach > Rules.machineSlots(b);
+      if (wants){ useful = 1; per = Math.round(buy * 1.5); }
+    } else if (kind === 'truck' || kind === 'fleet'){
+      if (this.ships(b) && Rules.truckCap(b) + Rules.fleetCap(b) < 6){ useful = 1; per = Math.round(buy * 1.3); }
+    } else if (kind === 'computer'){
+      const v = this.impValue(st, b, 'computer');
+      if (v > 0){ useful = 1; per = v; }
+    }
+    return Math.round(useful * per + (n - useful) * sell);
+  },
+  auctionBid(st, b){
+    const A = st.auction;
+    const [kind, origin] = A.key.split(':');
+    const lv = this.level(st, b);
+    const next = A.price + A.step;
+    let cap = this.lotValue(st, b, kind, origin, A.n);
+    if (b.id === A.by) cap = Math.max(cap, A.start);
+    if (lv === 'easy') cap = Math.min(cap, A.start);
+    else if (lv === 'norm') cap = Math.floor(cap * 0.9);
+    else {
+      const lead = Rules.P(st, A.lead);
+      if (lead && lead.id !== b.id && this.rankOf(st, lead) === 0 && this.rankOf(st, b) !== 0)
+        cap = Math.max(cap, A.start);
+    }
+    const purse = b.rub - this.burn(st, b) - this.owedByOffers(st, b);
+    if (next <= cap && next <= purse) return {type:'BID', by:b.id, amount:next};
+    return {type:'BIDPASS', by:b.id};
+  },
+
+  /* =====================================================================
+     РЕСУРС ТЕХНИКИ (1993, флаг ECON.y1993.durab) — как бот следит за парком.
+     Изношенную карточку можно починить (ход, доля цены покупки) или
+     «освежить»: сдать рынку по полной цене (износ там теряется) и купить
+     обратно свежую следующим ходом — дешевле по деньгам, но два хода и
+     риск: пока ты не купил, твою карточку может забрать сосед.
+     · бухгалтер — чинит только сдохшее, всегда ремонтом;
+     · финдиректор — чинит, когда остаётся одно деление (при плате по
+       износу — два), советское освежает, если на рынке хватает запаса;
+     · директор — считает: разница цен плюс лишний ход (по тому, сколько
+       ход ему приносит) против платы за ремонт; освежает только там, где
+       на рынке карточек больше, чем полстола соседей; импорт и заводы
+       только чинит — их на рынке мало, сдать значит подарить.
+     ===================================================================== */
+  maintain(st, p){
+    const d = C_ECON(st).durab;
+    if (!d || !p.wear || p.loc !== 'ussr' || p.cargo.length) return null;
+    if ((p.owed || 0) > 0) return null;        // при недоимке ремонт запрещён — сперва налог
+    const S0 = this.wstat || (this.wstat = {repair:0, repaired:0, refresh:0, refreshed:0, snatched:0, broke:0});
+    const lv = this.level(st, p);
+    /* вчера сдали на освежение — сегодня покупаем свежие */
+    if (p.refresh){
+      const r = p.refresh; p.refresh = null;
+      const items = {};
+      for (const key in r){
+        const [k, o] = key.split(':');
+        const stock = o === 'i' ? (st.market.imp[k] | 0) : (k === 'plant' ? st.market.plant : (st.market[k] | 0));
+        const n = Math.min(r[key], stock);
+        if (n < r[key]) S0.snatched += r[key] - n;
+        if (n > 0) items[key] = n;
+      }
+      if (Object.keys(items).length){
+        const a = {type:'BUY', by:p.id, items:items};
+        const b = this.budget(st, p, a);
+        if (b) return b;
+      }
+    }
+    const thr = lv === 'easy' ? 0 : (d.mode === 'prop' ? (lv === 'hard' ? 3 : 2) : 1);
+    const can = Rules.wRepairable(p);
+    const due = {};
+    for (const key in can){ const l = can[key].filter(x => x <= thr); if (l.length) due[key] = l; }
+    if (!Object.keys(due).length) return null;
+    /* Партиями: каждая поломка — это ход, и чинить по одной карточке
+       значит тратить ходы без конца (финдиректор-добытчик проваливался
+       с 2974 до 538, гоняя оборудование «сдал — купил» по 60 раз за
+       партию). Берёмся, когда что-то уже стоит или в очереди треть парка. */
+    {
+      const park = Object.keys(can).length ? Object.values(Rules.wRepairable(p)).reduce((a,l)=>a + l.length, 0) : 0;
+      const nDue = Object.values(due).reduce((a,l)=>a + l.length, 0);
+      const dead = Object.values(due).some(l=>l.some(x=>x <= 0));
+      const total = ['machine','extractor','truck','fleet'].reduce((a,k)=>a + p.own[k].s + p.own[k].i, 0) + p.own.plant;
+      if (!dead && nDue < Math.max(2, Math.ceil(total / 3))) return null;
+      void park;
+    }
+    const rivals = st.players.filter(q => !q.out && q.id !== p.id).length;
+    const fix = {}, sell = {};
+    let fixCost = 0;
+    for (const key in due){
+      const [k, o] = key.split(':');
+      const l = due[key], n = l.length;
+      const rc = l.reduce((a, left) => a + Rules.repairCost(st, k, o, left), 0);
+      let refresh = false;
+      if (lv !== 'easy' && o === 's' && k !== 'plant'){
+        const stock = st.market[k] | 0;
+        const spread = (Rules.price(st, k, o, 'buy') - Rules.price(st, k, o, 'sell')) * n;
+        const turn = this.turnValue(st, p);       // освежение — это лишний ход
+        refresh = stock >= Math.ceil(rivals / 2) && spread + turn < rc;
+      }
+      if (refresh) sell[key] = n; else { fix[key] = l; fixCost += rc; }
+    }
+    if (Object.keys(sell).length){
+      S0.refresh++; for (const k in sell) S0.refreshed += sell[k];
+      p.refresh = sell;
+      return {type:'SELL', by:p.id, items:sell};
+    }
+    /* ремонт: сначала то, что уже стоит, потом остальное — сколько по карману */
+    const room = p.rub - this.burn(st, p) - (p.owed || 0);
+    const items = {}; let spent = 0, n = 0;
+    const flat = [];
+    for (const key in fix){ const [k, o] = key.split(':'); fix[key].forEach(left => flat.push([key, k, o, left])); }
+    flat.sort((x, y) => x[3] - y[3]);
+    for (const [key, k, o, left] of flat){
+      const c = Rules.repairCost(st, k, o, left);
+      if (spent + c > room) continue;
+      spent += c; items[key] = (items[key] | 0) + 1; n++;
+    }
+    if (n > 0){ S0.repair++; S0.repaired += n; return {type:'REPAIR', by:p.id, items:items}; }
+    /* чинить не на что: сдохшее хотя бы продать по полной цене */
+    const deadSell = {};
+    for (const key in fix){
+      const [k, o] = key.split(':');
+      if (k === 'plant') continue;
+      const m = fix[key].filter(x => x <= 0).length;
+      if (m > 0) deadSell[key] = m;
+    }
+    if (Object.keys(deadSell).length){ S0.broke++; return {type:'SELL', by:p.id, items:deadSell}; }
+    return null;
+  },
+
+  /* =====================================================================
+     ИМПОРТ ПОД ЗАКАЗ (13.11.2026)
+     Как это задумано (Nik): перевозчик грузится товаром — остальные видят
+     это и выставляют заказы «привези мне импортное, плачу столько-то»,
+     поправляя цены друг за другом. Перевозчик решает, куда ехать, по
+     этим заказам, сдаёт товар за доллары, закупается, возвращается и
+     отдаёт тому, кто дал дороже. Остаток — себе в дело, потом рынку.
+
+     Замер до этой правки (imports8.js, 1993, восемь ботов): ввозили ~55
+     импортных единиц за партию и почти всё сдавали банку; производители
+     покупали у рынка 0.2 импортного станка за партию, заказы принимались
+     0 раз. Причина была в ботах, не в правилах: техника считалась
+     товаром на перепродажу, заменять советскую на импортную не умел
+     никто, а «советские вдвое дешевле» — неверно по сути: импорт вдвое
+     дороже, но даёт вдвое больше, а работа платится за единицу. Партия на
+     импортном станке вдвое дешевле, и места в заводе он занимает вдвое
+     меньше.
+
+     УРОВНИ ХИТРОСТИ
+     · Бухгалтер — заказывает только в пустые места, по рыночной цене
+       импорта, и не торгуется. Перевозкой не занимается.
+     · Финдиректор — заказывает и на замену советского, цену ставит
+       посередине между «перевозчику уже интересно» и своей ценностью;
+       перебили — поднимет один раз. Везёт туда, где заказы дороже,
+       отдаёт тому, кто дал больше.
+     · Директор — ставит ровно столько, сколько нужно, чтобы перебить
+       соседа (не больше своей ценности), перебивают — поднимает снова,
+       никто не едет шесть кругов — набавляет сам. Лежит импорт на рынке
+       дешевле заказа — снимает заказ и покупает с рынка. Как перевозчик
+       считает рейс целиком (вывоз + заказы + перепродажа − фрахт) и
+       лидеру отдаёт неохотно: его цена для директора на 20% ниже
+       настоящей. (Держать привезённое пару кругов в панели сделок
+       пробовали — перевозчик сидит без денег на товар, отклонено.)
+     ===================================================================== */
+  /* ТОЛЬКО 1993. В классике всё это выключено: там баланс четырёх линий
+     уже выверен (714/748/754/606), и прогон с новой логикой показал, что
+     умная работа с импортом прежде всего усиливает добытчика (714 → 1243:
+     перестаёт сдавать купленное импортное оборудование обратно банку и
+     докупает его с рынка), а удержание привезённого «для панели» душит
+     перевозчика-директора деньгами (771 → 256). Классику не трогаем. */
+  imp93(st){ return !!C_ECON(st).inflating; },
+  IMP_CONT: {machine:'europe', extractor:'asia', truck:'africa', fleet:'australia', computer:'america'},
+  IMP_KINDS: ['machine','extractor','truck','fleet','computer'],
+
+  /* Сколько кругов осталось — до смены курса или до конца партии. Клетки
+     индикатора переводим в круги по тому темпу, который стол уже показал. */
+  roundsLeft(st, toEnd){
+    const seg = st.track || [];
+    let done = 0;
+    for (let i = 0; i < st.course - 1; i++) done += seg[i] | 0;
+    done += st.pos | 0;
+    const rate = done >= 4 ? st.turn / done : 1.2;
+    let cells = Math.max(0, (seg[st.course - 1] | 0) - (st.pos | 0));
+    if (toEnd) for (let i = st.course; i < seg.length; i++) cells += seg[i] | 0;
+    return cells * rate;
+  },
+  /* На сколько рабочих ходов вперёд считать отдачу техники. В классике —
+     до смены курса: дальше она дешевеет, а с ней и выручка. В 1993 цены
+     растут, и считать можно до конца партии. Работа идёт примерно раз
+     в три круга: закупиться, произвести, сдать. */
+  impHorizon(st){
+    const r = this.roundsLeft(st, !!C_ECON(st).inflating);
+    return Math.max(1, Math.min(8, Math.round(r / 3)));
+  },
+  /* Какая доля цены сдачи останется у вещи после смены курса. */
+  resKeep(st, kind){
+    if (C_ECON(st).inflating) return 1;
+    const row = ((C_ECON(st).prices || {})[kind] || {}).sell;
+    if (!row) return 0.5;
+    const c = st.course - 1;
+    if (c + 1 >= row.length) return 1;
+    return row[c + 1] / Math.max(1, row[c]);
+  },
+  lateCourse(st){
+    if (C_ECON(st).inflating) return false;
+    return ((st.track[st.course - 1] | 0) - (st.pos | 0)) <= 3;
+  },
+  ships(p){ return p.role === 'trader' || Rules.truckCap(p) + Rules.fleetCap(p) > 0; },
+  extTarget(st, p){
+    if (p.role === 'miner' && !p.own.plant) return 10;
+    const mc = p.own.machine.s + p.own.machine.i;
+    return p.own.plant ? Math.min(6, mc + 1) : 4;
+  },
+  /* Куда встанет импортная единица: в пустое место или на замену советской. */
+  impRoom(st, b, kind){
+    const easy = this.level(st, b) === 'easy';
+    /* Советская, которую уже вытеснил импорт сверх мест, на замену не
+       считается: иначе бот докупал импорт снова и снова, а вытесненные
+       советские копились без дела (замерено: 6.5 лишних станков за партию). */
+    const room = (s, i, cap) => {
+      const over = Math.max(0, s + i - cap);
+      return {free:Math.max(0, cap - s - i), repl:easy ? 0 : Math.max(0, s - over)};
+    };
+    if (kind === 'machine'){
+      if (!b.own.plant) return {free:0, repl:0};
+      return room(b.own.machine.s, b.own.machine.i, Rules.machineSlots(b));
+    }
+    if (kind === 'extractor'){
+      const ex = b.own.extractor.s + b.own.extractor.i;
+      if (!ex && b.role !== 'miner') return {free:0, repl:0};
+      if (b.role === 'trader' && !b.own.plant) return {free:0, repl:0};
+      return room(b.own.extractor.s, b.own.extractor.i, this.extTarget(st, b));
+    }
+    return {free:0, repl:0};
+  },
+  /* СКОЛЬКО ЕДИНИЦА ИМПОРТА СТОИТ ЭТОМУ ИГРОКУ — не по прейскуранту, а по
+     тому, что она ему заработает: разница выпуска за оставшиеся рабочие
+     ходы плюс то, что от неё останется при перепродаже. На замену
+     советской — только прибавка выпуска, зато советскую сдаём сейчас,
+     пока курс её не съел. keeping=true — ценность уже стоящей единицы
+     (нужна, чтобы не отдать за бесценок то, что работает). */
+  impValue(st, b, kind, keeping){
+    const H = this.impHorizon(st), keep = this.resKeep(st, kind);
+    const resI = Rules.price(st, kind, 'i', 'sell');
+    if (kind === 'machine' || kind === 'extractor'){
+      const yi = Math.max(0, this.yieldOf(st, kind, 'i')), ys = Math.max(0, this.yieldOf(st, kind, 's'));
+      if (keeping) return Math.round(yi * H + resI * keep);
+      const room = this.impRoom(st, b, kind);
+      if (room.free > 0) return Math.round(yi * H + resI * keep);
+      if (room.repl > 0){
+        const resS = Rules.price(st, kind, 's', 'sell');
+        return Math.round((yi - ys) * H + resI * keep + resS * (1 - keep));
+      }
+      return 0;
+    }
+    if (kind === 'truck' || kind === 'fleet'){
+      if (!this.ships(b)) return 0;
+      if (!keeping && Rules.truckCap(b) + Rules.fleetCap(b) >= 6) return 0;
+      /* Импортная машина везёт как две советские и стоит как две. Цена
+         места в трюме — рыночная, пока советский транспорт продаётся;
+         когда он кончился, импорт — единственный способ расти. */
+      const buy = Rules.price(st, kind, 'i', 'buy');
+      return Math.round(st.market[kind] > 0 ? buy : buy * 1.3);
+    }
+    if (kind === 'computer'){
+      if (!keeping && Rules.compFree(b) > 0) return 0;
+      const bare = k => (b.own[k].s + b.own[k].i) - Rules.compOn(b, k, 's') - Rules.compOn(b, k, 'i');
+      let per = 0;
+      if (b.own.plant && bare('machine') > 0)
+        per = Math.max(per, Rules.price(st, 'goods', 's', 'sell') - Rules.price(st, 'raw', 's', 'buy'));
+      if (bare('extractor') > 0) per = Math.max(per, Rules.price(st, 'raw', 's', 'sell'));
+      if (!per && !keeping) return 0;
+      return Math.round(per * H + Rules.price(st, 'computer', 'i', 'sell') * keep);
+    }
+    return 0;
+  },
+  /* Сколько штук этого импорта игроку нужно. */
+  impWant(st, b, kind, lv){
+    if (kind === 'machine' || kind === 'extractor'){
+      const r = this.impRoom(st, b, kind);
+      return Math.min(3, r.free + r.repl);
+    }
+    if (kind === 'truck' || kind === 'fleet')
+      return (this.ships(b) && Rules.truckCap(b) + Rules.fleetCap(b) < 6) ? 1 : 0;
+    if (kind === 'computer') return this.impValue(st, b, 'computer') > 0 ? 1 : 0;
+    return 0;
+  },
+  /* Привезённый импорт, который самому не нужен: его и отдают заказчикам.
+     Советское уходит первым — импортное работает вдвое лучше. */
+  impSurplus(st, p){
+    const out = {machine:0, extractor:0, truck:0, fleet:0, computer:0};
+    const freeI = k => Math.max(0, p.own[k].i - Rules.compOn(p, k, 'i'));
+    {
+      const s = p.own.machine.s, i = p.own.machine.i;
+      const n = !p.own.plant ? i : Math.max(0, (s + i) - Rules.machineSlots(p) - s);
+      out.machine = Math.min(freeI('machine'), n);
+    }
+    {
+      const s = p.own.extractor.s, i = p.own.extractor.i;
+      const T = (p.role === 'trader' && !p.own.plant) ? 0
+              : (s + i === 0 && p.role !== 'miner') ? 0 : this.extTarget(st, p);
+      out.extractor = Math.min(freeI('extractor'), Math.max(0, (s + i) - T - s));
+    }
+    /* Транспорт: импортная машина везёт как две советские и продаётся как
+       две — место в трюме стоит одинаково. Держать её ради трюма имеет смысл,
+       пока трюм меньше шести; дальше это товар. ПРОВЕРЕНО: если оставлять
+       импорт и считать лишними советские, перевозчик в классике садится на
+       привезённые грузовики, не покупает флот, не видит Австралии с Америкой
+       и падает с 754 до 314. */
+    {
+      const cap = Rules.truckCap(p) + Rules.fleetCap(p);
+      /* лишнее — только то, без чего трюм всё равно не меньше шести:
+         иначе «продал — трюм мал — купил с рынка — продал» по кругу */
+      let room = this.ships(p) ? cap - 6 : Infinity;
+      for (const k of ['fleet', 'truck']){
+        const per = Rules.perVehicle(k, 'i');
+        const n = room === Infinity ? freeI(k) : Math.max(0, Math.min(freeI(k), Math.floor(room / per)));
+        out[k] = n; if (room !== Infinity) room -= n * per;
+      }
+    }
+    out.computer = Rules.compFree(p);
+    return out;
+  },
+  /* Открытые заказы на этот импорт, которые p может выполнить. */
+  orderBook(st, p, kind){
+    const out = [];
+    for (const o of (st.offers || [])){
+      if (o.from === p.id || (o.to !== -1 && o.to !== p.id)) continue;
+      if (Object.keys(o.give.items || {}).length || (o.give.usd | 0) || (o.give.note | 0)) continue;
+      const keys = Object.keys(o.want.items || {});
+      if (keys.length !== 1 || keys[0] !== kind + ':i' || (o.want.rub | 0) || (o.want.usd | 0)) continue;
+      const qty = o.want.items[keys[0]] | 0, rub = o.give.rub | 0;
+      if (qty <= 0 || rub <= 0) continue;
+      const q = Rules.P(st, o.from);
+      if (!q || q.out || q.rub < rub) continue;
+      out.push({id:o.id, from:o.from, per:rub / qty, qty:qty, turn:o.turn | 0});
+    }
+    return out.sort((a, b) => b.per - a.per);
+  },
+  topBid(st, b, kind){ const ob = this.orderBook(st, b, kind); return ob.length ? ob[0].per : 0; },
+  /* Цена заказа глазами директора-перевозчика: лидеру он отдаёт неохотно. */
+  bidEff(st, p, fromId, per){
+    if (this.level(st, p) !== 'hard') return per;
+    const from = Rules.P(st, fromId);
+    if (!from || from.out || this.rankOf(st, p) === 0) return per;
+    const r = this.rankOf(st, from);
+    return r === 0 ? per * 0.80 : r === 1 ? per * 0.92 : per;
+  },
+  /* Что даст привезённое: сперва заказы (дорогие первыми, только целиком),
+     остальное — по цене перепродажи. */
+  importGain(st, p, kind, n){
+    const mkt = Rules.price(st, kind, 'i', 'sell');
+    let left = n, gain = 0;
+    const used = [];
+    if (this.level(st, p) !== 'easy'){
+      const book = this.orderBook(st, p, kind)
+        .map(o => Object.assign(o, {eff:this.bidEff(st, p, o.from, o.per)}))
+        .sort((a, b) => b.eff - a.eff);
+      for (const o of book){
+        if (o.qty > left || o.eff <= mkt) continue;
+        gain += o.eff * o.qty; left -= o.qty; used.push(o);
+      }
+    }
+    return {gain:gain + left * mkt, orders:used};
+  },
+  /* Сказать вслух, что едет под заказ: живому игроку это видно в журнале. */
+  announceRoute(st, p, k, kind, orders){
+    if (!orders || !orders.length) return;
+    const who = orders.map(o => Rules.P(st, o.from).name + ' ×' + o.qty + ' по ' + Math.round(o.per)).join(', ');
+    this.say0(st, p.name + ' везёт товар: ' + CONTINENTS[k].ru + ', обратно — ' +
+      KIND[kind].short.toLowerCase() + ' (имп.) под заказ: ' + who + '.');
+  },
+  /* Дома с привезённым: отдать заказчику. Сделка ходом не является. */
+  deliver(st, p){
+    if (p.loc !== 'ussr' || !(st.offers || []).length) return null;
+    const lv = this.level(st, p);
+    const sur = this.impSurplus(st, p);
+    let best = null;
+    for (const kind of this.IMP_KINDS){
+      const have = sur[kind] | 0;
+      if (have <= 0) continue;
+      const mkt = Rules.price(st, kind, 'i', 'sell');
+      for (const o of this.orderBook(st, p, kind)){
+        if (o.qty > have || o.per <= mkt) continue;
+        const off = st.offers.find(x => x.id === o.id);
+        if (!off || Rules.tradeCheck(st, Rules.P(st, o.from), p, off)) continue;
+        let score;
+        if (lv === 'easy') score = -o.turn;                 // кто раньше попросил
+        else {
+          const eff = this.bidEff(st, p, o.from, o.per);
+          if (eff <= mkt) continue;
+          score = eff + o.qty * 0.01;
+        }
+        if (!best || score > best.score) best = {id:o.id, score:score};
+      }
+    }
+    return best ? {type:'ACCEPT', by:p.id, id:best.id} : null;
+  },
+  /* Остаток привезённого — рынку. Директор сперва два круга держит его в
+     панели сделок: кому нужно, заберёт без хода. */
+  dumpImports(st, p){
+    const sur = this.impSurplus(st, p);
+    const items = {};
+    let any = 0;
+    for (const k of ['machine', 'extractor', 'truck', 'fleet'])
+      if (sur[k] > 0){ items[k + ':i'] = sur[k]; any += sur[k]; }
+    if (!any){ p.impHold = 0; return null; }
+    p.impHold = 0;
+    return {type:'SELL', by:p.id, items:items};
+  },
+  /* Импорт лежит на рынке и стоит своих денег — берём с рынка. */
+  upgradeBuy(st, p){
+    const lv = this.level(st, p);
+    if (lv === 'easy' || p.loc !== 'ussr' || p.cargo.length) return null;
+    if (p.cashedAt === st.course || (p.owed || 0) > 0 || this.lateCourse(st)) return null;
+    for (const kind of ['machine', 'extractor', 'fleet', 'truck']){
+      if ((st.market.imp[kind] | 0) <= 0) continue;
+      if (this.impWant(st, p, kind, lv) <= 0) continue;
+      const price = Rules.price(st, kind, 'i', 'buy');
+      if (this.impValue(st, p, kind) < price * (lv === 'hard' ? 1.0 : 1.15)) continue;
+      if (p.rub - price < this.burn(st, p) * 2 + (p.owed || 0) + this.owedByOffers(st, p)) continue;
+      return {type:'BUY', by:p.id, items:{[kind + ':i']:1}};
+    }
+    return null;
+  },
+  /* В классике остаётся прежний заказ — см. «ТОЛЬКО 1993» выше. */
+  importOrderClassic(st, b){
+    const need = b.role === 'producer'
+      ? {kind:'machine',  want: Rules.machineSlots(b) - (b.own.machine.s + b.own.machine.i),
+         where:'из Европы'}
+      : b.role === 'miner'
+      ? {kind:'extractor', want: 6 - (b.own.extractor.s + b.own.extractor.i), where:'из Азии'}
+      : null;
+    if (!need || need.want <= 0) return null;
+    if (b.role === 'producer' && !b.own.plant) return null;
+    if ((st.market.imp[need.kind] | 0) > 0) return null;      // лежит на рынке — незачем заказывать
+    if (b.own[need.kind].i > 0) return null;                  // уже есть импортный
+    const per = this.payCap(st, b, need.kind, 'i');
+    if (per < Rules.price(st, need.kind, 'i', 'buy')) return null;
+    /* Берём сразу столько, сколько пустует: рейс стоит перевозчику тех же
+       шести ходов и за одну штуку, и за три. */
+    let n = Math.max(1, Math.min(need.want, 3));
+    const purse = b.rub - this.burn(st, b);
+    while (n > 1 && per * n > purse) n--;
+    if (per * n > purse) return null;
+    return {to:-1, give:{rub:per * n, usd:0, note:0, items:{}},
+            want:{rub:0, usd:0, note:0, items:{[need.kind + ':i']: n}},
+            note:'Заказ: привезите импорт ' + need.where + ' — плачу дороже рынка.'};
+  },
+
+  /* ЗАКАЗ. Выбираем тот импорт, на котором выигрываем больше всего
+     (ценность минус цена), и цену — по уровню хитрости. */
+  importOrder(st, b){
+    if (!C_ECON(st).inflating) return this.importOrderClassic(st, b);
+    const lv = this.level(st, b);
+    let best = null;
+    for (const kind of this.IMP_KINDS){
+      const cont = this.IMP_CONT[kind];
+      if (!st.continents[cont] || st.continents[cont].stock <= 0) continue;
+      /* заказывать имеет смысл, только если есть кому привезти */
+      if (!st.players.some(q => !q.out && q.id !== b.id && Rules.capacityFor(q, cont) > 0)) continue;
+      const want = this.impWant(st, b, kind, lv);
+      if (want <= 0) continue;
+      const v = this.impValue(st, b, kind);
+      const mkS = Rules.price(st, kind, 'i', 'sell'), mkB = Rules.price(st, kind, 'i', 'buy');
+      /* Любая цена выше сдачи банку перевозчику выгоднее рынка — и
+         сберегает ему ход «Продажа». Покупателю заказ сберегает ход
+         «Покупка». Поэтому заказывают и тогда, когда импорт лежит на
+         рынке, — но не дороже рыночной покупки: дороже проще сходить. */
+      const floor = mkS + 1;
+      const cap = (st.market.imp[kind] | 0) > 0 ? mkB - 1 : Infinity;
+      if (Math.min(v, cap) < floor) continue;
+      const ask = (b.impAsk && b.impAsk.kind === kind && b.impAsk.course === st.course) ? b.impAsk : null;
+      const top = this.topBid(st, b, kind);
+      const step = Math.max(1, Math.round(floor * 0.1));
+      let per;
+      if (lv === 'easy') per = mkB;
+      else if (ask) per = ask.per;
+      else if (lv === 'norm') per = Math.max(Math.round((floor + v) / 2), top ? top + step : 0);
+      else per = Math.max(floor, Math.round(mkS * 1.5), top ? top + step : 0);
+      per = Math.min(per, Math.floor(v), cap);
+      if (per < floor) continue;
+      /* Заказ платится из ИЗЛИШКА, а не из оборотных: обещанные деньги
+         резервируются, и заказ на всю наличность останавливает закупку
+         сырья — финдиректор-производитель на длинном треке 1993 падал
+         с 3256 до 229. Финдиректор держит запас на три хода работы и на
+         сырьё, директор — на один ход: он умеет крутиться, а иначе на
+         восьмерых заказов не бывает вовсе (на столе из директоров 300
+         отказов «нет денег» на 11 выставленных). В заказ — половина
+         свободного. */
+      let n = Math.min(want, lv === 'hard' ? 3 : 1);
+      const purse = (lv === 'hard'
+          ? b.rub - this.burn(st, b) - this.owedByOffers(st, b)
+          : b.rub - this.burn(st, b) * this.HORIZON - this.owedByOffers(st, b)
+            - (b.own.plant ? Rules.price(st, 'raw', 's', 'buy') * Rules.usableMachines(b) * 2 : 0)) / 2;
+      while (n > 1 && per * n > purse) n--;
+      if (per * n > purse) continue;
+      const score = (v - per) * n;
+      if (!best || score > best.score) best = {kind:kind, n:n, per:per, score:score, bump:ask ? ask.bump : 0};
+    }
+    if (!best) return null;
+    const where = {machine:'из Европы', extractor:'из Азии', truck:'из Африки',
+                   fleet:'из Австралии', computer:'из Америки'}[best.kind];
+    return {to:-1, imp:best.kind, bump:best.bump | 0,
+            give:{rub:best.per * best.n, usd:0, note:0, items:{}},
+            want:{rub:0, usd:0, note:0, items:{[best.kind + ':i']:best.n}},
+            note:'Заказ: привезите ' + KIND[best.kind].short.toLowerCase() + ' (имп.) ' + where +
+                 ' — плачу ' + best.per + ' за штуку.'};
+  },
+  /* Перебили или никто не едет — поднять цену. Возвращает true, если
+     заказ надо снять и выставить заново (новая цена — в b.impAsk). */
+  rebid(st, b, o){
+    const lv = this.level(st, b), kind = o.imp;
+    if (lv === 'easy' || !kind) return false;
+    const qty = (o.want.items[kind + ':i'] | 0) || 1, per = (o.give.rub | 0) / qty;
+    const v = this.impValue(st, b, kind);
+    if (v <= 0) return false;
+    const top = this.topBid(st, b, kind);
+    const step = Math.max(1, Math.round(per * 0.1));
+    let want = 0;
+    if (top >= per){
+      if (lv === 'norm' && (o.bump | 0) >= 1) return false;     // финдиректор поднимает один раз
+      want = Math.ceil(top + step);
+    } else if (lv === 'hard' && st.turn - (o.turn | 0) >= 6 &&
+               !st.players.some(q => !q.out && q.loc === this.IMP_CONT[kind])){
+      want = Math.ceil(per * 1.2);                              // никто не едет — набавляем
+    }
+    if ((st.market.imp[kind] | 0) > 0) want = Math.min(want, Rules.price(st, kind, 'i', 'buy') - 1);
+    if (!want || want <= per || want > v) return false;
+    if ((want * qty - (o.give.rub | 0)) * 3 > b.rub - this.burn(st, b) * this.HORIZON - this.owedByOffers(st, b)) return false;
+    b.impAsk = {kind:kind, per:want, course:st.course, bump:(o.bump | 0) + 1};
+    return true;
+  },
+
   /* Чего этому боту не хватает и сколько он за это даст. */
   wants(st, b){
-    const mid = (kind, origin) => {                 // честная цена между рынком и рынком
-      const buy = Rules.price(st, kind, origin||'s', 'buy');
-      const sell = Rules.price(st, kind, origin||'s', 'sell');
-      return Math.max(1, Math.round((buy + sell) / 2));
-    };
     const ask = (kind, origin, n, note) => {
-      const price = mid(kind, origin) * n;
+      const price = this.dealPrice(st, b, kind, origin, false, this.urgent(st, b, kind)) * n;
       if (price > b.rub) return null;               // не обещаем того, чего нет
       return {to:-1, give:{rub:price, usd:0, note:0, items:{}},
               want:{rub:0, usd:0, note:0, items:{[kind + ':' + (origin||'s')]: n}},
@@ -3956,7 +5305,8 @@ const Bots = {
     const free = st.market;
 
     /* Компьютер достаётся только из Америки — его почти всегда просят. */
-    if (b.own.computer < 2 && Rules.compFree(b) === 0 &&
+    if ((C_ECON(st).inflating || this.level(st, b) === 'easy') &&
+        b.own.computer < 2 && Rules.compFree(b) === 0 &&
         (mach + ext + b.own.truck.s + b.own.truck.i + b.own.fleet.s + b.own.fleet.i) > b.own.computer)
       { const o = ask('computer','i',1,'Куплю компьютер — на рынке его не бывает.'); if (o) return o; }
 
@@ -3980,6 +5330,11 @@ const Bots = {
   },
   act(){
     if (!S || S.over) return;
+    if (S.auction){
+      const q = Rules.P(S, S.auction.at);
+      if (q && q.bot) Transport.send(this.auctionBid(S, q));
+      return;
+    }
     const p = Rules.P(S, S.cur);
     if (!p || !p.bot || p.out) return;
     // решение по карте события
@@ -4012,6 +5367,11 @@ const Bots = {
       Transport.send({type:'SALVAGE', by:p.id, pick:pick});
       return;
     }
+    /* Сделки идут и между ходами ботов, а не только пока думает человек:
+       иначе стол из одних ботов не торговал вовсе, а прогоны (они зовут
+       react перед каждым ходом) показывали живую торговлю. */
+    try { this.react(); } catch(_){ }
+    if (!S || S.over || S.cur !== p.id) return;
     const before = S.log.length + ':' + S.cur + ':' + S.turn;
     Transport.send(this.decide(S, p) || {type:'PASS', by:p.id});
     // страховка от зацикливания: если действие оказалось невыполнимым — просто пропускаем ход
@@ -4038,13 +5398,83 @@ const Bots = {
     if (ex >= tr) return 'miner';
     return 'trader';
   },
+  /* Сменить дело, если нынешнее явно не кормит. Возвращает ход распродажи
+     нажитого — без этого смена роли только добавила бы мёртвого груза. */
+  maybeSwitch(st, p, lastOnly){
+    const live = st.players.filter(q=>!q.out);
+    /* На малом столе ниш хватает всем: при четырёх-пяти игроках дублируется
+       хотя бы одна ниша, но перебежка стоит распродажи имущества и окупается
+       редко — прогон четвёрки с разрешёнными сменами уронил капитал с 700-800
+       до 100-500 и отдал победу перевозчику во всех пяти сидах. Гонка за
+       нишу начинается с шести. */
+    if (live.length < 6) return null;
+    const r = this.rankOf(st, p);
+    /* Новичок спохватывается только с самого дна, остальные — из нижней половины. */
+    if (lastOnly ? (r < live.length - 1) : (r < Math.floor(live.length / 2))) return null;
+    const busy = {miner:0, producer:0, trader:0};
+    live.forEach(q=>{ if (q.id === p.id) return;
+      /* Объявленное дело важнее нажитого: в 1993 перевозчик держит завод
+         «на всякий случай», и если считать по имуществу, все восемь выглядят
+         производителями — ниша перевозок кажется пустой, и в неё лезут все.
+         Профиль по имуществу оставлен только для живых игроков, которые
+         дела не объявляют. */
+      const pr = (q.bot && (q.roleSet || !q.auto)) ? q.role : this.profileOf(q);
+      if (pr && busy[pr] != null) busy[pr]++; });
+    const stock = {miner:st.market.extractor, producer:st.market.plant,
+                   trader:st.market.truck + st.market.fleet};
+    /* Ниша решает, КУДА переходить, а не переходить ли вообще: сидеть в
+       хвосте и ждать, пока рядом освободится место, — это и есть «попа».
+       Со дна (lastOnly) берём самую свободную нишу, даже если она не
+       свободнее своей; из нижней половины — только строго свободнее. */
+    let want = null;
+    for (const k of ['producer','miner','trader']){
+      if (k === p.role || stock[k] <= 0) continue;
+      if (busy[k] > busy[p.role]) continue;              // в более тесное не лезем
+      if (k === p.roleWas) continue;                     // назад в брошенное — не раньше чем через смену
+      if (!want || busy[k] < busy[want]) want = k;
+    }
+    if (!want) return null;
+    /* Новое дело должно быть по карману — с учётом того, что выручим за
+       старое. Иначе бот продавал судно, покупал завод на последние 14 тыс.
+       и до конца партии пасовал без станков и сырья. */
+    {
+      const bpp = k => Rules.price(st, k, 's', 'buy');
+      const keepK = {producer:['machine','plant'], miner:['extractor'], trader:['truck','fleet']}[want] || [];
+      let cash = p.rub;
+      for (const k of ['extractor','machine','truck','fleet']){
+        if (keepK.indexOf(k) >= 0) continue;
+        cash += p.own[k].s * Rules.price(st, k, 's', 'sell') + p.own[k].i * Rules.price(st, k, 'i', 'sell');
+      }
+      const need = want === 'producer' ? (p.own.plant ? 0 : bpp('plant')) + bpp('machine') * 2 + bpp('raw') * 4
+                 : want === 'miner' ? bpp('extractor') * 2
+                 : Math.min(bpp('fleet'), bpp('truck')) + bpp('goods') * 2;
+      if (cash < need) return null;
+    }
+    /* Распродаём то, что новому делу не нужно; пока не распродали —
+       роль не меняем, иначе бот бросит имущество и обеднеет. */
+    const keep = {producer:['machine','plant'], miner:['extractor'], trader:['truck','fleet']}[want] || [];
+    const sell = {};
+    let any = 0;
+    for (const k of ['extractor','machine','truck','fleet']){
+      if (keep.indexOf(k) >= 0) continue;
+      for (const o of ['s','i']) if (p.own[k][o] > 0){ sell[k+':'+o] = p.own[k][o]; any += p.own[k][o]; }
+    }
+    if (keep.indexOf('plant') < 0 && p.own.plant > 0){ sell['plant:s'] = p.own.plant; any += p.own.plant; }
+    if (any > 0) return {type:'SELL', by:p.id, items:sell};
+    p.roleWas = p.role; p.role = want; p.roleAt = st.turn;
+    this.say0(st, p.name + ' меняет дело: ' + BOT_ROLES[want].toLowerCase() +
+      ' — прежнее не кормит, а эта ниша свободнее.');
+    return null;
+  },
+
   pickRole(st, p){
     const busy = {miner:0, producer:0, trader:0};
     st.players.forEach(q=>{
       if (q.id === p.id || q.out) return;
       /* Считаем и тех, кто уже вложился, и тех, кто просто объявил дело:
-         сосед, выбравший роль ходом раньше, тоже занимает нишу. */
-      const pr = this.profileOf(q) || ((q.bot && (q.roleSet || !q.auto)) ? q.role : null);
+         сосед, выбравший роль ходом раньше, тоже занимает нишу. Объявленное
+         дело важнее нажитого имущества — см. такой же счёт в maybeSwitch. */
+      const pr = (q.bot && (q.roleSet || !q.auto)) ? q.role : this.profileOf(q);
       if (pr && busy[pr] != null) busy[pr]++;
     });
     /* При равной занятости берём то, что прямо сейчас приносит больше за
@@ -4076,7 +5506,7 @@ const Bots = {
       .sort((a,b)=> (busy[a] - busy[b]) || (gain[b] - gain[a]));
     if (!order.length) order.push('trader');
     const pick = order[0];
-    p.role = pick;
+    p.role = pick; p.roleAt = st.turn;
     this.say0(st, p.name + ' берётся за своё дело: ' + BOT_ROLES[pick].toLowerCase() +
       ' — этим тут занят' + (busy[pick] ? 'о меньше всего' : 'о ещё никто') + '.');
     return pick;
@@ -4084,10 +5514,47 @@ const Bots = {
   say0(st, text){ Rules.say(st, text, 'dl'); },
 
   decide(st, p){
+    /* Идут торги — решает тот, чья очередь ставить (не обязательно p). */
+    if (st.auction){ const q = Rules.P(st, st.auction.at); return q ? this.auctionBid(st, q) : null; }
     /* роль ещё не выбрана — выбираем на первом же своём ходу */
     if (p.auto && !p.roleSet){ this.pickRole(st, p); p.roleSet = true; }
     const lv = this.level(st, p);
-    let a = null;
+    /* Дело меняют, когда видят, что не идёт, — и это не хитрость, а
+       здравый смысл, так что умеют все уровни. Роли раздаются один раз
+       на первом ходу, и на восьмерых это лотерея: трое вытянувших
+       «добытчика» конкурируют за одних покупателей и заканчивают партию
+       на 71, −5 и −8 против 1139 у производителя. Универсал потому и
+       держался серединой, что не заперт в роли.
+       Разница между уровнями — в скорости и смелости: бухгалтер спохватится
+       только с самого дна и нескоро, директор переобувается быстро.
+       Меняют только боты без назначенной роли (в окне новой партии все
+       такие); в прогонах роли заданы явно и остаются — иначе колонки
+       замеров перестали бы что-либо значить. */
+    const SW = {easy:{every:20, lastOnly:true}, norm:{every:14, lastOnly:false},
+                hard:{every:10, lastOnly:false}}[lv] || {every:14, lastOnly:false};
+    /* Перевозчик раскачивается дольше всех: первые круги он возит по одной-
+       две партии и сидит внизу стола. Бросать дело на 12-м круге — значит
+       продать только что купленный флот (замерено: перевозчик-директор
+       уходил в производство на 13-м круге). Первую смену перевозчику даём
+       не раньше 24-го круга. */
+    const firstWait = (p.role === 'trader' && !p.roleWas) ? 24 : 12;
+    if (p.auto && p.loc === 'ussr' && !p.cargo.length &&
+        st.turn >= firstWait && st.turn - (p.roleAt || 0) >= SW.every){
+      const sw = this.maybeSwitch(st, p, SW.lastOnly);
+      if (sw) return sw;
+    }
+    /* Ресурс техники: сдохшее и почти сдохшее — в ремонт или на освежение. */
+    const mt = this.maintain(st, p);
+    if (mt) return mt;
+    /* Привёз то, что кто-то заказал, — отдаём (сделка не ход). */
+    const dl = this.imp93(st) ? this.deliver(st, p) : null;
+    if (dl) return dl;
+    let a = this.imp93(st) ? this.upgradeBuy(st, p) : null;
+    if (a){
+      const b0 = this.budget(st, p, a);
+      if (b0 === a) return a;
+      a = null;
+    }
     if (lv === 'hard') a = this.hard(st, p);
     if (!a && lv === 'easy') a = this.easy(st, p);
     if (!a) a = this.normal(st, p);
@@ -4119,13 +5586,15 @@ const Bots = {
     if (p.goods > 0) return {type:'SELL', by:id, items:{'goods:s':p.goods}};
     const mach = Rules.usableMachines(p);
     if (mach > 0 && p.raw > 0 && p.rub >= Rules.produceCost(st)){
-      const plan = Rules.planRun(p, 'machine', p.raw, p.own.machine.s + p.rent.machine, p.own.machine.i);
+      const plan = Rules.planRun(st, p, 'machine', p.raw, p.own.machine.s + p.rent.machine, p.own.machine.i);
       if (plan.s + plan.i > 0) return {type:'PRODUCE', by:id, s:plan.s, i:plan.i};
     }
     if (p.raw > 2) return {type:'SELL', by:id, items:{'raw:s':p.raw - 1}};
-    const ex = p.own.extractor.s + p.own.extractor.i;
+    /* только живое оборудование: сдохшее (1993, ресурс) не работает */
+    const exS = Rules.wWorking(p,'extractor','s'), exI = Rules.wWorking(p,'extractor','i');
+    const ex = exS + exI;
     if (ex > 0 && p.rub >= Rules.extractCost(st) * ex)
-      return {type:'EXTRACT', by:id, s:p.own.extractor.s + p.rent.extractor, i:p.own.extractor.i};
+      return {type:'EXTRACT', by:id, s:exS + p.rent.extractor, i:exI};
     if (p.raw > 0) return {type:'SELL', by:id, items:{'raw:s':p.raw}};
     if (p.usd > 0 && Rules.canSellUsd(st, p)) return {type:'EXCHANGE', by:id, n:p.usd};
     const idle = this.idle(st, p);
@@ -4142,6 +5611,129 @@ const Bots = {
     if (p.own.computer > 0) return {type:'SELL', by:id, items:{'computer:i':1}};
     if (p.own.plant > 0) return {type:'SELL', by:id, items:{'plant:s':p.own.plant}};
     return null;
+  },
+  /* ================= ПОЛОЖЕНИЕ ЗА СТОЛОМ =================
+     Сделка по умолчанию выгоднее тому, кто её предложил: он назначает
+     цену и забирает большую часть разницы между рыночной покупкой и
+     сдачей. Пока все торговали со всеми подряд, это превращалось в
+     монополию добытчика: сырьё нужно всем и всегда, он выставлял его
+     95 раз за партию и снимал с каждой сделки свою долю — 20 побед из
+     20 при включённой торговле против 4 из 20 без неё.
+     Лечится это не ценой (она как раз честная середина), а выбором
+     партнёра. Боты смотрят на чужое имущество и деньги — скрытой
+     информации в игре нет, — прикидывают, кто впереди, и:
+       · с лидером торгуют только на заведомо выгодных для себя условиях;
+       · сами, будучи лидером, вынуждены звать сделку щедрее, иначе никто
+         не возьмёт;
+       · с отстающим сходятся охотно — он и цену даст лучше, и стол
+         от этого ровнее.
+     Это не поддавки: каждый по-прежнему считает свою выгоду. Просто
+     выгода теперь включает «не кормить того, кто и так первый». */
+  rankOf(st, p){
+    const live = st.players.filter(q=>!q.out);
+    if (live.length < 2) return 0;
+    const worth = q => { try { return Rules.netWorthFull(st, q).total; } catch(_){ return q.rub; } };
+    const mine = worth(p);
+    let ahead = 0;
+    live.forEach(q=>{ if (q.id !== p.id && worth(q) > mine) ahead++; });
+    return ahead;                      // 0 — лидер, больше — дальше от вершины
+  },
+  /* Какую долю разницы между рыночной покупкой и сдачей забирает себе
+     тот, кто выставляет предложение. Лидер вынужден уступать, отстающий
+     может просить больше — иначе лидеру просто никто не ответит. */
+  shareOf(st, p){
+    const r = this.rankOf(st, p), n = Math.max(1, st.players.filter(q=>!q.out).length - 1);
+    if (r === 0) return 0.30;                       // первый — зовёт щедро
+    return 0.45 + 0.25 * Math.min(1, r / n);        // последний — до 0.70
+  },
+  /* Цена предложения в коридоре «сдача … покупка». mine=true — я продаю.
+     Если вещь нужна позарез, своей долей поступаемся: голодный
+     производитель, который торгуется за копейку, просто встаёт. */
+  dealPrice(st, p, kind, origin, mine, urgent){
+    const sell = Rules.price(st, kind, origin || 's', 'sell');
+    const buy  = Rules.price(st, kind, origin || 's', 'buy');
+    const sh   = urgent ? 0.20 : this.shareOf(st, p);
+    const v = mine ? sell + (buy - sell) * sh : buy - (buy - sell) * sh;
+    return Math.max(1, Math.round(v));
+  },
+  /* ЧЕГО СТОИТ ОДИН РАБОЧИЙ ХОД этому игроку — по тому, что он за него
+     зарабатывает своим делом. Нужно ровно в одном месте: в торговой
+     услуге. Шире применять нельзя, проверено (см. ниже). */
+  turnValue(st, p){
+    let v = 0;
+    const ex = p.own.extractor.s + p.own.extractor.i;
+    if (ex > 0) v = Math.max(v, Rules.outFor(st, p, 'extractor', p.own.extractor.s, p.own.extractor.i)
+                                * Rules.price(st, 'raw', 's', 'sell') - ex * Rules.extractCost(st));
+    const ms = Math.min(p.own.machine.s, Rules.machineSlots(p));
+    const mi = Math.min(p.own.machine.i, Math.max(0, Rules.machineSlots(p) - ms));
+    if (ms + mi > 0){
+      const out = Rules.outFor(st, p, 'machine', ms, mi);
+      v = Math.max(v, out * (Rules.price(st,'goods','s','sell') - Rules.price(st,'raw','s','buy'))
+                      - (ms + mi) * Rules.produceCost(st));
+    }
+    return Math.max(0, Math.round(v));
+  },
+
+  /* ТОРГОВАЯ УСЛУГА — прямо из правил 1990 года: «один игрок вместе со
+     своей продажей на рынок продаёт что-либо из имущества другого,
+     экономя ему ход, за что получает взаимовыгодный процент выручки».
+     Перевозчик всё равно тратит ход на сдачу привезённого, и этим же
+     ходом может сдать чужие запасы. Платит он НИЖЕ банковской цены —
+     и именно поэтому сделка честная: продавец теряет на цене, но
+     выигрывает целый ход, а ход у работающего предприятия стоит куда
+     дороже разницы. Для перевозчика это заработок из воздуха: он ход
+     тратил в любом случае.
+     Берём 70% цены сдачи — оставшиеся 30% и есть «процент выручки». */
+  serviceBid(st, b){
+    if (b.role !== 'trader' || b.loc !== 'ussr') return null;
+    let best = null;
+    for (const q of st.players){
+      if (q.out || q.id === b.id || q.loc !== 'ussr') continue;
+      /* берём только явный излишек: рабочий запас отнимать нельзя */
+      const spareRaw = (q.own.machine.s + q.own.machine.i) > 0
+        ? q.raw - Rules.usableMachines(q) * 2 : q.raw;
+      const cand = [['raw', spareRaw], ['goods', q.goods]];
+      for (const [kind, spare] of cand){
+        if (spare < 3) continue;
+        const n = Math.min(spare, 5);
+        const per = Math.max(1, Math.round(Rules.price(st, kind, 's', 'sell') * 0.7));
+        if (!best || per * n > best.cost) best = {kind:kind, n:n, cost:per * n, who:q.id};
+      }
+    }
+    if (!best) return null;
+    if (best.cost > b.rub - this.burn(st, b)) return null;
+    return {to:best.who, give:{rub:best.cost, usd:0, note:0, items:{}},
+            want:{rub:0, usd:0, note:0, items:{[best.kind + ':s']: best.n}},
+            note:'Торговая услуга: сдам ваше вместе со своим, вам не тратить ход.'};
+  },
+
+  /* ПРОВЕРЕНО И ОТКЛОНЕНО (12.11.2026): считать сэкономленный ход деньгами
+     и прибавлять половину его стоимости к выгоде от сделки. Идея верная по
+     правилам, но ход считается по своему делу, а у перевозчика своего дела
+     дома нет — его turnValue ноль. В итоге прибавка досталась ровно тем, у
+     кого и так всё хорошо: в классике производитель ушёл с 16 побед на 13 к
+     добытчику, а 1993 из ровного 6/4/7/3 скатился в 4/16/0/0. Если
+     возвращаться — считать ход перевозчика по выручке рейса, делённой на
+     число ходов в нём, иначе перекос только усилится.
+     Нужно ли это боту ПРЯМО СЕЙЧАС, чтобы не простаивать. Отличается от
+     needs(): там «пригодится», здесь «без этого следующий ход пустой». */
+  urgent(st, p, kind){
+    if (kind === 'raw')   return Rules.usableMachines(p) > 0 && p.raw < Rules.usableMachines(p);
+    if (kind === 'goods') return p.role === 'trader' && p.goods === 0 &&
+                                 (Rules.truckCap(p) + Rules.fleetCap(p)) > 0;
+    return false;
+  },
+
+  /* Сколько рублей бот уже пообещал своими открытыми предложениями.
+     Без этого обещание не стоило ничего: бот выставлял заявку, следующим
+     же ходом тратил деньги на сырьё, и tidyOffers снимал её как
+     необеспеченную. Заказы на импорт жили один-два круга и не успевали
+     дойти до перевозчика — 23 события по заказам за партию и ни одной
+     доставки. Обещанное резервируем, как резервируем расход на работу. */
+  owedByOffers(st, p){
+    let r = 0;
+    for (const o of (st.offers || [])) if (o.from === p.id) r += (o.give.rub | 0);
+    return r;
   },
   budget(st, p, a){
     /* В долгу по налогу покупать запрещено — значит сначала добываем деньги. */
@@ -4166,7 +5758,7 @@ const Bots = {
        Директор скупал доллары на всё свободное и садился в долг. */
     if (a && a.type === 'BUYUSD'){
       const rate = Rules.usdBuyRate(st);
-      const keep = this.burn(st, p) * 2 + (p.owed || 0);
+      const keep = this.burn(st, p) * 2 + (p.owed || 0) + this.owedByOffers(st, p);
       const can = Math.floor(Math.max(0, p.rub - keep) / Math.max(1, rate));
       if (can <= 0) return null;
       if (can < (a.n|0)) return {type:'BUYUSD', by:p.id, n:can};
@@ -4174,7 +5766,7 @@ const Bots = {
     }
     if (!a || a.type !== 'BUY' || p.loc !== 'ussr' || !a.items) return a;
     const cost = this.costOf(st, a.items);
-    const keep = this.burn(st, p) * 2 + (p.owed || 0);
+    const keep = this.burn(st, p) * 2 + (p.owed || 0) + this.owedByOffers(st, p);
     if (p.rub - cost >= keep) return a;
 
     const idle = this.idle(st, p);
@@ -4262,14 +5854,14 @@ const Bots = {
     /* сбывает сразу, не копя и не выбирая момент — потому всегда по низу */
     if (p.goods > 0) return {type:'SELL', by:id, items:{'goods:s':p.goods}};
     if (mc > 0 && p.raw > 0){
-      const plan = Rules.planRun(p, 'machine', p.raw,
+      const plan = Rules.planRun(st, p, 'machine', p.raw,
                                  Math.min(p.own.machine.s, Rules.machineSlots(p)), 0);
       if (plan.s + plan.i > 0 && (plan.s+plan.i) * Rules.produceCost(st) <= p.rub)
         return {type:'PRODUCE', by:id, s:plan.s, i:plan.i};
     }
     if (p.raw > 0 && mc === 0) return {type:'SELL', by:id, items:{'raw:s':p.raw}};
     if (ex > 0){
-      const plan = Rules.planRun(p, 'extractor', Infinity, p.own.extractor.s, p.own.extractor.i);
+      const plan = Rules.planRun(st, p, 'extractor', Infinity, p.own.extractor.s, p.own.extractor.i);
       if (plan.s + plan.i > 0 && (plan.s+plan.i) * Rules.extractCost(st) <= p.rub)
         return {type:'EXTRACT', by:id, s:plan.s, i:plan.i};
     }
@@ -4304,9 +5896,15 @@ const Bots = {
         if (buy > 0) return {type:'BUY', by:id, n:buy};
         return {type:'TRAVEL', by:id, dest:'ussr'};
       }
-      if (p.cargo.length) return null;
       const seg = st.track[3] || 0;
       const endgame = st.course === 5 || (st.course === 4 && seg && st.pos >= seg - 2);
+      /* Морской перевозчик (классика): та петля, которой специалист обыгрывал
+         стол, — см. seaLoop. Перед концом партии работает общее «обналичиться». */
+      if (p.role === 'trader' && !endgame){
+        const sea = this.seaLoop(st, p);
+        if (sea) return sea;
+      }
+      if (p.cargo.length) return null;
       if (!endgame) return null;
       /* Обналичиваемся ОДИН раз за курс. Без этого получались качели:
          распродался — средний уровень отстроился заново — распродался
@@ -4373,17 +5971,14 @@ const Bots = {
     }
     Rules.autoAssign(p);
 
-    /* привезённый импорт — в деньги, пока курс не съел его цену */
-    const impOwn = {};
-    for (const k of ['machine','extractor','truck','fleet']){
-      const need = k==='machine' ? Rules.machineSlots(p) - (p.own.machine.s+p.own.machine.i)
-                 : k==='extractor' ? Math.max(0, 4 - (p.own.extractor.s+p.own.extractor.i))
-                 : (cap() < 6 ? 1 : 0);
-      const keep = Math.max(0, Math.min(p.own[k].i, need));
-      const sell = p.own[k].i - keep;
-      if (sell > 0) impOwn[k + ':i'] = sell;
-    }
-    if (Object.keys(impOwn).length) return {type:'SELL', by:id, items:impOwn};
+    /* Привезённый импорт. Раньше здесь всё импортное сверх ПУСТЫХ мест
+       сдавалось банку — при полном заводе это значило продать работающие
+       импортные станки и оставить советские (комментарий был «пока курс
+       не съел цену», но в 1993 курс цену не ест, а растит). Теперь
+       импортное остаётся в деле, лишним считается советское, а настоящий
+       излишек сначала уходит заказчикам (deliver), потом рынку. */
+    const dump = this.dumpImports(st, p);
+    if (dump) return dump;
     if (Rules.compFree(p) > 0 && p.own.computer > 0 &&
         p.own.machine.s + p.own.machine.i + p.own.extractor.s + p.own.extractor.i === 0)
       return {type:'SELL', by:id, items:{'computer:i':Rules.compFree(p)}};
@@ -4473,18 +6068,32 @@ const Bots = {
 
     /* ---- вывоз: ради него всё и строилось ---- */
     if (hold > 0 && readyToShip && p.goods >= Math.max(2, Math.min(hold, 4))){
-      const order = Object.keys(CONTINENTS).filter(k=>Rules.capacityFor(p,k) > 0);
-      if (nine) order.sort((a,b)=>Rules.goodsPrice(st,b) - Rules.goodsPrice(st,a));
-      else order.sort((a,b)=>Rules.usdPrice(st,CONTINENTS[b].kind) - Rules.usdPrice(st,CONTINENTS[a].kind));
-      for (const k of order){
+      /* Рейс считается целиком: доллары за вывоз (в 1993 — по спросу
+         континента, партия за партией), во что они превратятся обратным
+         рейсом (заказы, потом перепродажа), остаток долларов — по курсу
+         банка, минус фрахт. Раньше брался континент с лучшим спросом, и
+         заказы на станки из Европы не видел никто. */
+      let best = null;
+      for (const k of Object.keys(CONTINENTS)){
         const kc = Rules.capacityFor(p, k);
+        if (kc <= 0) continue;
         /* при спросе весь трюм в один рынок сдавать невыгодно: цена
            садится с каждой партией */
         const lot = nine ? Math.max(2, Math.min(kc, (st.continents[k].demand|0) + 2)) : kc;
         const take = Math.min(p.goods, lot, kc - p.cargo.length);
         if (take <= 0) continue;
-        if (Rules.travelFee(st, p, k, p.cargo.length + take) > p.rub) continue;
-        return {type:'TRAVEL', by:id, dest:k, take:take};
+        const fee = Rules.travelFee(st, p, k, p.cargo.length + take);
+        if (fee > p.rub) continue;
+        const usd = Rules.goodsPreview(st, k, take).reduce((a, x)=>a + x, 0) + p.usd;
+        const kind = CONTINENTS[k].kind, price = Math.max(1, Rules.usdPrice(st, kind));
+        const n = Math.min(kc, Math.floor(usd / price), st.continents[k].stock);
+        const ig = this.importGain(st, p, kind, n);
+        const gain = ig.gain + Math.max(0, usd - n * price) * Rules.usdSellRate(st) - fee;
+        if (!best || gain > best.gain) best = {k:k, take:take, gain:gain, kind:kind, orders:ig.orders};
+      }
+      if (best){
+        this.announceRoute(st, p, best.k, best.kind, best.orders);
+        return {type:'TRAVEL', by:id, dest:best.k, take:best.take};
       }
     }
     /* Нет завода, но есть трюм — берём товар на рынке и везём. Покупать
@@ -4503,17 +6112,17 @@ const Bots = {
     /* ---- работа ---- */
     const runMake = () => {
       if (!p.own.plant) return null;
-      const pl = Rules.planRun(p, 'machine', p.raw, Math.min(p.own.machine.s, slots),
+      const pl = Rules.planRun(st, p, 'machine', p.raw, Math.min(p.own.machine.s, slots),
                                Math.min(p.own.machine.i, Math.max(0, slots - p.own.machine.s)));
       return (pl.s + pl.i > 0 && (pl.s+pl.i) * Rules.produceCost(st) <= p.rub)
         ? {type:'PRODUCE', by:id, s:pl.s, i:pl.i} : null;
     };
-    const need = Rules.outFor(p, 'machine', Math.min(p.own.machine.s, slots),
+    const need = Rules.outFor(st, p, 'machine', Math.min(p.own.machine.s, slots),
                               Math.min(p.own.machine.i, Math.max(0, slots - p.own.machine.s)));
     const make = runMake();
     if (make && p.raw >= need) return make;
     if (p.raw < Math.max(need, 2) || mc === 0){
-      const dig = Rules.planRun(p, 'extractor', Infinity,
+      const dig = Rules.planRun(st, p, 'extractor', Infinity,
                                 p.own.extractor.s + (p.rent.extractor||0), p.own.extractor.i);
       if (dig.s + dig.i > 0 && (dig.s+dig.i) * Rules.extractCost(st) <= p.rub)
         return {type:'EXTRACT', by:id, s:dig.s, i:dig.i};
@@ -4533,6 +6142,10 @@ const Bots = {
   normal(st, p){
     const id = p.id, rub = p.rub;
     const bp = k => Rules.price(st, k, 's', 'buy');
+    /* На сколько ходов работы закупаемся и сколько копим перед продажей.
+       Пять — замерено: дальше растёт риск застрять с товаром перед сменой
+       курса, а выигрыш почти не растёт. */
+    const BATCH = 5;
 
     /* ---- за границей ---- */
     if (p.loc !== 'ussr'){
@@ -4577,20 +6190,54 @@ const Bots = {
        реально работает, остальное продаём.
        (Раньше здесь стояло «перевозчик оставляет весь транспорт» — и бот
        копил импортные суда вместо продажи, теряя почти весь капитал.) */
+    /* Импорт сверх своего дела: заказчикам (deliver, в decide), потом
+       рынку. Своё — импортное — остаётся работать, лишним считается
+       советское: работает вдвое хуже за ту же плату. */
+    if (this.imp93(st)){
+      const dump = this.dumpImports(st, p);
+      if (dump) return dump;
+    } else
     {
       const holdWant = 6;                                  // больше трюма классике не окупить
+      const hauler = p.role === 'trader';                  // возит, а не копает и не производит
       const need = {
-        extractor: Math.max(2, Math.min(4, p.own.plant ? 4 : 2)),
-        machine:   Rules.machineSlots(p),                  // сколько влезет в заводы
+        /* Перевозчику привезённое оборудование и станки — ТОВАР, а не
+           имущество: он ими не работает. Раньше он оставлял себе два
+           импортных оборудования (по 74 дома) просто потому, что правило
+           было общим на все роли. */
+        extractor: hauler ? 0 : Math.max(2, Math.min(4, p.own.plant ? 4 : 2)),
+        machine:   hauler ? 0 : Rules.machineSlots(p),     // сколько влезет в заводы
         truck:     Rules.truckCap(p) + Rules.fleetCap(p) < holdWant ? 99 : 0,
         fleet:     Rules.truckCap(p) + Rules.fleetCap(p) < holdWant ? 99 : 0
       };
+      /* УМНЕЕ В КЛАССИКЕ (14.11.2026, финдиректор и директор). Специалист,
+         который просто возит морем и всё привезённое сдаёт, выигрывал у семи
+         директоров каждую вторую партию. Сравнение ходов показало, где боты
+         теряли капитал:
+         · привезённый импортный транспорт оставался весь, пока трюм меньше
+           шести, — шесть судов из Австралии превращали трюм 4 в 22 и
+           замораживали ~800 в технике, которая дешевеет с каждым курсом;
+           теперь оставляем ровно до трюма 6, лишнее сдаём;
+         · привезённые компьютеры ставились на свои же машины: +1 место в
+           трюме вместо 280 тыс. на руках на первом курсе — а деньги в
+           классике нужны на товар для рейса. Теперь компьютер — товар. */
+      const smart = this.level(st, p) !== 'easy';
+      if (smart){ need.truck = 0; need.fleet = 0; }
       const sell = {}; let any = 0;
       for (const k of ['extractor','machine','truck','fleet']){
         const have = p.own[k].s + p.own[k].i;
         const extra = Math.min(p.own[k].i - Rules.compOn(p, k, 'i'),   // на чём стоит ПК — не трогаем
                                have - need[k]);
-        if (extra > 0){ sell[k+':i'] = extra; any += extra; }
+        if (extra > 0 && !(smart && (k === 'truck' || k === 'fleet'))){ sell[k+':i'] = extra; any += extra; }
+      }
+      if (smart){
+        let room = Rules.truckCap(p) + Rules.fleetCap(p) - holdWant;
+        for (const k of ['fleet','truck']){
+          const per = Rules.perVehicle(k, 'i');
+          const n = room > 0 ? Math.min(p.own[k].i, Math.floor(room / per)) : 0;
+          if (n > 0){ sell[k+':i'] = n; any += n; room -= n * per; }
+        }
+        if (p.own.computer > 0){ sell['computer:i'] = p.own.computer; any += p.own.computer; }
       }
       if (any > 0) return {type:'SELL', by:id, items:sell};
     }
@@ -4604,7 +6251,13 @@ const Bots = {
         if (n > 0) return {type:'BUY', by:id, items:{'extractor:s':n}};
         return p.debts===0 ? {type:'LOAN', by:id} : {type:'PASS', by:id};
       }
-      if (p.raw >= 6 || (p.raw > 0 && rub < ex)) return {type:'SELL', by:id, items:{'raw:s':p.raw}};
+      /* Тот же счёт, что у производителя: сдавать добытое партией, а не
+         каждые два хода. Ход продажи один независимо от количества. */
+      /* Сдаём столько, сколько рынок берёт по нормальной цене: если он
+         насыщается, вываливать весь склад разом — значит отдать хвост
+         за полцены. Без насыщения homeTake вернёт всё, как и раньше. */
+      if (p.raw >= Math.max(6, ex * BATCH) || (p.raw > 0 && rub < ex))
+        return {type:'SELL', by:id, items:{'raw:s':Rules.homeTake(st,'raw','s',p.raw)}};
       if (ex < 10 && rub >= bp('extractor') * 3){
         if (st.market.imp.extractor > 0 && rub >= bp('extractor') * 6)
           return {type:'BUY', by:id, items:{'extractor:i':Math.min(2, st.market.imp.extractor)}};
@@ -4612,7 +6265,7 @@ const Bots = {
         if (n > 0) return {type:'BUY', by:id, items:{'extractor:s':n}};
       }
       if (rub >= ex){
-        const plan = Rules.planRun(p, 'extractor', Infinity,
+        const plan = Rules.planRun(st, p, 'extractor', Infinity,
                                    p.own.extractor.s, p.own.extractor.i);
         if (plan.s + plan.i > 0) return {type:'EXTRACT', by:id, s:plan.s, i:plan.i};
       }
@@ -4634,15 +6287,50 @@ const Bots = {
           return {type:'BUY', by:id, items:{'machine:i':1}};
         return p.debts===0 ? {type:'LOAN', by:id} : {type:'PASS', by:id};
       }
+      /* Сколько сырья съедает один ход производства при нынешних станках. */
+      const runOut = Rules.outFor(st, p, 'machine', p.own.machine.s, p.own.machine.i) || 1;
+      /* ВТОРОЙ ЗАВОД. Завод держит пять станков, и бот, купив один,
+         упирался в этот потолок навсегда: пять станков против десяти
+         единиц оборудования у добытчика — при вдвое большей марже за
+         партию это всё равно проигрыш. Расширяемся, когда пазы забиты
+         и остаётся ещё на пару станков и на сырьё для них. */
+      if (slotsFree === 0 && st.market.plant > 0 &&
+          rub >= bp('plant') + bp('machine')*2 + bp('raw')*runOut*BATCH)
+        return {type:'BUY', by:id, items:{'plant:s':1}};
+      /* ПАЗЫ НЕ ДОЛЖНЫ ПУСТОВАТЬ. Если советские станки на рынке кончились
+         (на восьмерых это к середине партии норма — комплект выбирается
+         в ноль), берём импортные, и не по одному, а сколько унесём: завод
+         без станков это просто дорогая подставка. Денежная планка здесь
+         ниже обычной — выбора всё равно нет. */
+      if (slotsFree > 0 && st.market.imp.machine > 0 && !st.market.machine){
+        const n = Math.min(slotsFree, st.market.imp.machine,
+                           Math.floor((rub - bp('raw') * runOut) / Math.max(1, bp('machine') * 2)));
+        if (n > 0) return {type:'BUY', by:id, items:{'machine:i':n}};
+      }
       if (slotsFree > 0 && rub >= bp('machine')*2 + bp('raw')*4 && st.market.imp.machine > 0)
         return {type:'BUY', by:id, items:{'machine:i':Math.min(slotsFree, st.market.imp.machine, 1)}};
-      const need = Rules.outFor(p, 'machine', p.own.machine.s, p.own.machine.i);
-      if (p.goods >= 5) return {type:'SELL', by:id, items:{'goods:s':p.goods}};
+      /* пазы свободны, а станков нет — докупаем советские, они вдвое дешевле */
+      if (slotsFree > 0 && st.market.machine > 0 &&
+          rub >= bp('machine') + bp('raw') * runOut * 2){
+        const n = Math.min(slotsFree, st.market.machine,
+                           Math.floor((rub - bp('raw') * runOut * 2) / bp('machine')));
+        if (n > 0) return {type:'BUY', by:id, items:{'machine:s':n}};
+      }
+      const need = Rules.outFor(st, p, 'machine', p.own.machine.s, p.own.machine.i);
+      /* ПАРТИЯМИ, А НЕ ПО ОДНОМУ ХОДУ. Ход «Покупка» берёт с рынка сколько
+         угодно за раз, и ход «Продажа» сдаёт сколько угодно. Покупать сырьё
+         ровно на один ход производства — значит тратить половину ходов на
+         беготню к банкиру: цикл «купил на ход — произвёл» даёт 13 за ход
+         вместо 29 у цикла «закупился на пять ходов — произвёл пятью
+         ходами — сдал всё разом». Та же ошибка, что у перевозчика,
+         выезжавшего с одной партией в трюме. */
+      if (p.goods >= Math.max(5, need * BATCH))
+        return {type:'SELL', by:id, items:{'goods:s':Rules.homeTake(st,'goods','s',p.goods)}};
       // запускаем ровно столько станков, сколько прокормим сырьём, деньгами и жетонами товара
       {
         const budget = p.raw;
         const room = Rules.machineSlots(p);
-        const plan = Rules.planRun(p, 'machine', budget,
+        const plan = Rules.planRun(st, p, 'machine', budget,
                                    Math.min(p.own.machine.s, room),
                                    Math.min(p.own.machine.i, room));
         let useI = plan.i, useS = plan.s;
@@ -4650,55 +6338,176 @@ const Bots = {
         const n = useS + useI;
         if (n > 0 && rub >= n * Rules.produceCost(st)) return {type:'PRODUCE', by:id, s:useS, i:useI};
       }
-      const wantRaw = Math.max(0, need - p.raw);
+      const wantRaw = Math.max(0, need * BATCH - p.raw);
       const buyRaw = Math.min(wantRaw, Math.floor((rub - mach*Rules.produceCost(st)) / bp('raw')));
       if (buyRaw > 0) return {type:'BUY', by:id, items:{'raw:s':buyRaw}};
-      if (p.goods > 0) return {type:'SELL', by:id, items:{'goods:s':p.goods}};
-      return {type:'PASS', by:id};
+
+      /* ТОВАР НЕКУДА ДЕВАТЬ — ВЕЗЁМ САМИ. Дома за партию дают цену сдачи,
+         а за границей — доллары, которые через импорт стоят вчетверо
+         дороже; плюс обратным рейсом можно забрать остатки импортной
+         техники, за которой иначе никто не поедет. Если товар копится, а
+         дома он идёт по просевшей цене, производитель заводит машину и
+         становится сам себе перевозчиком. Это не смена дела: завод
+         продолжает работать, просто сбыт уходит за границу. */
+      const hold = Rules.truckCap(p) + Rules.fleetCap(p);
+      const homePer = Rules.homeSell ? Rules.homeSell(st, 'goods', 's')
+                                     : Rules.price(st, 'goods', 's', 'sell');
+      const squeezed = p.goods >= 4 && homePer < Rules.price(st, 'goods', 's', 'sell');
+      if (hold === 0 && squeezed && st.market.truck > 0 &&
+          rub >= bp('truck') + bp('raw') * need)
+        return {type:'BUY', by:id, items:{'truck:s':1}};
+      /* Есть чем везти и есть что везти — дальше работает логика рейса. */
+      if (hold > 0 && (p.goods > 0 || p.cargo.length > 0)) { /* проваливаемся к перевозкам */ }
+      else {
+        if (p.goods > 0) return {type:'SELL', by:id, items:{'goods:s':Rules.homeTake(st,'goods','s',p.goods)}};
+        return {type:'PASS', by:id};
+      }
     }
 
     /* ---- ПЕРЕВОЗЧИК ---- */
     const cap = Rules.truckCap(p) + Rules.fleetCap(p);
     if (cap === 0){
+      /* Классика: первым — судно, а не машина. Машина везёт одну партию и
+         только по суше; судно — две и открывает Австралию с Америкой.
+         Специалист, начинавший с судна (на ссуду, если не хватает), обгонял
+         перевозчика-бота, который месяцами возил по одной партии в Азию. */
+      /* Только директор: на четверых, где перевозчик один, судно в долг —
+         ставка ва-банк: первая же катастрофа оставляла финдиректора без
+         транспорта и без денег на машину, курс вставал, партия не кончалась
+         (регресс, сид 5). */
+      if (!C_ECON(st).inflating && this.level(st, p) === 'hard' && st.market.fleet > 0){
+        if (rub >= bp('fleet')) return {type:'BUY', by:id, items:{'fleet:s':1}};
+        if (p.debts === 0 && Rules.canLoan(st)) return {type:'LOAN', by:id};
+      }
       if (rub >= bp('truck') && st.market.truck > 0) return {type:'BUY', by:id, items:{'truck:s':1}};
       if (st.market.imp.truck > 0 && rub >= bp('truck')*2) return {type:'BUY', by:id, items:{'truck:i':1}};
       if (rub >= bp('fleet') && st.market.fleet > 0) return {type:'BUY', by:id, items:{'fleet:s':1}};
       if (st.market.imp.fleet > 0 && rub >= bp('fleet')*2) return {type:'BUY', by:id, items:{'fleet:i':1}};
       if (p.usd > 0 && Rules.canSellUsd(st, p)) return {type:'EXCHANGE', by:id, n:p.usd};
       if (p.own.computer) return {type:'SELL', by:id, items:{'computer:i':p.own.computer}};
-      return p.debts===0 ? {type:'LOAN', by:id} : {type:'PASS', by:id};
+      if (p.debts === 0) return {type:'LOAN', by:id};
+      /* Нищета после катастрофы: ни машины, ни ссуды. Раньше бот пасовал до
+         конца партии с партией товара на складе — а её хватало добрать на
+         машину. Сдаём запас и встаём на ноги. */
+      if (p.goods > 0) return {type:'SELL', by:id, items:{'goods:s':p.goods}};
+      if (p.raw > 0) return {type:'SELL', by:id, items:{'raw:s':p.raw}};
+      return {type:'PASS', by:id};
     }
     if (p.cargo.length === 0 && p.goods === 0 && p.usd >= Rules.usdPrice(st,'computer')*1.5 && !p.own.computer &&
         st.market.imp.computer === 0 && rub < bp('goods')) return {type:'EXCHANGE', by:id, n:Math.floor(p.usd/2)};
     const freeCont = Object.keys(CONTINENTS).filter(k=>!st.players.some(q=>!q.out && q.loc===k));
-    // за компьютерами в Америку — только морем; заводим флот, когда есть на что
-    if (Rules.fleetCap(p) === 0 && st.market.fleet > 0 &&
-        (p.usd >= Rules.usdPrice(st,'computer') || rub >= bp('fleet') * 3) && rub >= bp('fleet'))
-      return {type:'BUY', by:id, items:{'fleet:s':1}};
 
-    if (p.goods > 0 || p.cargo.length > 0){
-      const rich = p.usd >= Rules.usdPrice(st,'computer');
-      let order = rich ? ['america','europe','asia','africa','australia'] : ['europe','asia','africa','australia','america'];
-      /* когда рынки живут своим спросом, везти надо туда, где за товар
-         больше платят, а не в ближайший: перекормленный рынок даёт $2 */
-      if (Rules.hasDemand(st) && p.goods > 0)
-        order = order.slice().sort((a,b)=>Rules.goodsPrice(st,b) - Rules.goodsPrice(st,a));
-      let reachable = false;
-      for (const k of order){
-        const kc = Rules.capacityFor(p, k);
-        if (kc === 0) continue;                                  // своим транспортом туда не добраться
-        const take = Math.max(0, Math.min(p.goods, kc - p.cargo.length));
-        const units = p.cargo.length + take;
-        if (Rules.travelFee(st, p, k, units) > rub) continue;     // не на что нанять госстранспорт
-        reachable = true;
-        return {type:'TRAVEL', by:id, dest:k, take:take};
+    /* РАСТИТЬ ТРЮМ. Доход перевозчика — это трюм, а не число рейсов: рейс
+       стоит двух ходов хоть с одной партией, хоть с шестью. Прежний бот
+       покупал первую машину и больше не расширялся — всю партию возил
+       по одной партии за рейс и оставался нищим.
+       Флот покупаем первым: он и сам вместительнее, и открывает Австралию
+       с Америкой, где место в трюме стоит 132 и 280 против 36 в Европе.
+       Расширяемся на ЯВНЫЙ избыток — когда после покупки остаётся ещё и
+       на полный трюм товара, иначе купим судно и нечего будет везти. */
+    {
+      const gp = bp('goods');
+      let holdNow = 0;
+      for (const k of Object.keys(CONTINENTS)) holdNow = Math.max(holdNow, Rules.capacityFor(p, k));
+      if (holdNow < 6 && p.cargo.length === 0){
+        /* ПОД ЗАКАЗ НУЖНА МАШИНА. Станки лежат в Европе, оборудование в
+           Азии, и туда ходит только автотранспорт: перевозчик, у которого
+           один флот, физически не может выполнить заказ, сколько бы за
+           него ни давали. Поэтому висящая заявка — повод завести машину. */
+        const landBid = Math.max(this.bestBid(st, p, 'machine').unit,
+                                 this.bestBid(st, p, 'extractor').unit);
+        if (landBid > Rules.price(st, 'machine', 'i', 'sell') && Rules.truckCap(p) === 0 &&
+            st.market.truck > 0 && rub >= bp('truck') + gp * 2)
+          return {type:'BUY', by:id, items:{'truck:s':1}};
+        if (Rules.fleetCap(p) === 0 && st.market.fleet > 0 && rub >= bp('fleet') + gp * 2)
+          return {type:'BUY', by:id, items:{'fleet:s':1}};
+        const k = Rules.fleetCap(p) > 0 ? 'fleet' : 'truck';
+        const grown = holdNow + Rules.perVehicle(k, 's');
+        if (st.market[k] > 0 && rub >= bp(k) + gp * grown)
+          return {type:'BUY', by:id, items:{[k+':s']:1}};
       }
-      // все доступные направления заняты — расширяем парк, чтобы открыть морские
-      if (!reachable && Rules.fleetCap(p) === 0 && st.market.fleet > 0 && rub >= bp('fleet'))
+    }
+
+    /* Принятое по торговой услуге чужое сырьё перевозчику самому не нужно:
+       он взял его, чтобы сдать своим же ходом. Сдаём сразу — это и есть
+       та выручка, ради которой услуга оказывалась. */
+    if (p.raw > 0 && Rules.usableMachines(p) === 0)
+      return {type:'SELL', by:id, items:{'raw:s':Rules.homeTake(st,'raw','s',p.raw)}};
+
+    /* Самый большой трюм, который реально куда-то доезжает. Грузиться надо
+       под него, а не под весь парк: в Австралию автомобили не идут. */
+    let hold = 0;
+    for (const k of Object.keys(CONTINENTS)) hold = Math.max(hold, Rules.capacityFor(p, k));
+
+    /* ЗАПОЛНИТЬ ТРЮМ ДО ОТПРАВЛЕНИЯ. Рейс стоит двух ходов независимо от
+       того, одну партию везут или шесть, и каждый рейс — это ещё и карта
+       «События в пути», то есть лишний шанс на катастрофу. Раньше бот
+       выезжал с первой же купленной партией: на длинном треке он делал
+       96 рейсов там, где правильная игра обходится 46, и привозил
+       в двадцать раз меньше денег.
+       Груз, оставшийся в трюме от сорванного рейса, тоже считаем —
+       иначе бот докупает сверху, остаток едет на государственном
+       транспорте, а на фрахт денег нет, и ход просто отваливается. */
+    const onBoard = p.cargo.length;
+    const room = Math.max(0, hold - onBoard - p.goods);
+    if (room > 0){
+      const n = Math.min(room, Math.floor(rub / bp('goods')));
+      if (n > 0) return {type:'BUY', by:id, items:{'goods:s':n}};
+      if (p.goods === 0 && onBoard === 0 && p.debts === 0) return {type:'LOAN', by:id};
+    }
+
+    if (p.goods > 0 || onBoard > 0){
+      /* КУДА ЕХАТЬ — СЧИТАЕМ, А НЕ ПЕРЕБИРАЕМ ПО СПИСКУ.
+         Доллар через импорт стоит везде примерно одинаково (18–19 ₽ на
+         1-м курсе классики), а вот МЕСТО В ТРЮМЕ стоит по-разному:
+         станок из Европы даёт дома 36, оборудование из Азии 74,
+         автомобиль из Африки 56, судно из Австралии 132, компьютер из
+         Америки 280. Прежний список вёл в Европу до тех пор, пока на
+         руках не наберётся $15, — то есть почти всю партию в самый
+         дешёвый рейс. Теперь считаем выручку обратного рейса: сколько
+         штук увезём (по деньгам, по трюму и по остатку на континенте)
+         и почём их продаст внутренний рынок. */
+      let best = null;
+      for (const k of Object.keys(CONTINENTS)){
+        const kh = Rules.capacityFor(p, k);
+        if (kh === 0) continue;                                   // своим транспортом туда не добраться
+        const take  = Math.max(0, Math.min(p.goods, kh - onBoard));
+        const units = onBoard + take;
+        if (Rules.travelFee(st, p, k, units) > rub) continue;      // не на что нанять госстранспорт
+        const kind  = CONTINENTS[k].kind;
+        const price = Rules.usdPrice(st, kind) || 1;
+        /* в 1993 мировой рынок платит по спросу континента, в классике — ровно $4 */
+        const paid  = Rules.hasDemand(st) ? Rules.goodsPrice(st, k) : Rules.usdPrice(st, 'goods');
+        const money = units * paid + p.usd;
+        const n     = Math.min(kh, Math.floor(money / price), st.continents[k].stock);
+        /* ЗАКАЗ ВАЖНЕЕ ПРЕЙСКУРАНТА. Рынок платит за привезённое по цене
+           перепродажи, и по ней станок вчетверо дешевле судна — в Европу
+           никто не ездит. Но если кто-то выставил заявку и готов платить
+           дороже, рейс считается по ней. Это и есть та тактика, которая
+           прямо прописана в правилах: заплатить перевозчику за то, чтобы
+           он поехал именно туда, куда вам нужно. */
+        let ig, gain;
+        if (this.imp93(st)){
+          ig   = this.importGain(st, p, kind, n);
+          gain = ig.gain + Math.max(0, money - n * price) * Rules.usdSellRate(st)
+               - Rules.travelFee(st, p, k, units);
+        } else {
+          const mkt  = Rules.price(st, kind, 'i', 'sell');
+          const bid  = this.bestBid(st, p, kind);
+          const paidN = Math.min(n, bid.unit > mkt ? bid.qty : 0);
+          gain = paidN * bid.unit + (n - paidN) * mkt;
+          ig = {orders:[]};
+        }
+        if (!best || gain > best.gain) best = {k:k, take:take, gain:gain, kind:kind, orders:ig.orders};
+      }
+      if (best){
+        this.announceRoute(st, p, best.k, best.kind, best.orders);
+        return {type:'TRAVEL', by:id, dest:best.k, take:best.take};
+      }
+      // доступных направлений нет — расширяем парк, чтобы открыть морские
+      if (Rules.fleetCap(p) === 0 && st.market.fleet > 0 && rub >= bp('fleet'))
         return {type:'BUY', by:id, items:{'fleet:s':1}};
     }
-    const buyGoods = Math.min(cap, Math.floor(rub / bp('goods')));
-    if (buyGoods > 0) return {type:'BUY', by:id, items:{'goods:s':buyGoods}};
     if (freeCont.length && Rules.hasOwnTransport(p))
       return {type:'LOAD', by:id, n:Math.min(cap, Rules.govLot(st))};
     return {type:'PASS', by:id};
@@ -4758,9 +6567,19 @@ function slots(p){
 /* Подпись строки в модалках добычи/производства: базовая производительность
    и сколько единиц этого типа усилено компьютером. */
 function subOut(p, kind, origin){
-  const per = kind==='machine' ? Rules.perMachine(p,origin) : Rules.perExtractor(p,origin);
+  const per = kind==='machine' ? Rules.perMachine(S,p,origin) : Rules.perExtractor(S,p,origin);
   const c = Rules.compOn(p, kind, origin);
   return per + ' партии за ход' + (c ? ' · с ПК ' + c + ' шт. по ' + (per+1) : '');
+}
+/* Ресурс техники (1993): сколько работ осталось у каждой карточки. */
+const wearOn = p => !!(p && p.wear && typeof Rules.wList === 'function');
+const wearCls = (v, U) => v <= 0 ? 'dead' : (v <= Math.ceil(U * 0.3) ? 'low' : 'ok');
+function wearSub(p, kind, origin){
+  if (!wearOn(p)) return '';
+  const l = Rules.wList(p, kind, origin);
+  if (!l.length) return '';
+  const dead = l.filter(x=>x<=0).length;
+  return ' · ресурс ' + l.join(', ') + ' из ' + p.wear.U + (dead ? ' · стоят ' + dead : '');
 }
 /* как зовётся бот выбранного уровня */
 const BOT_TITLE = {easy:'бухгалтер', norm:'финдиректор', hard:'директор'};
@@ -4851,9 +6670,62 @@ const UI = {
   },
   wireClose(m){ m.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', ()=>this.close())); },
 
+  /* ---------------- торги за последнюю карточку (1993) ----------------
+     Не модальное окно: модальное останавливает ботов (UI.blocking), а торги
+     идут как раз между ними. Панель поверх стола перерисовывается вместе с
+     ним; ставит только тот, чья очередь, — живой здесь, бот сам. */
+  auctionPanel(){
+    let w = document.getElementById('aucWrap');
+    if (!S || !S.auction){ if (w) w.remove(); return; }
+    const A = S.auction;
+    const [kind, origin] = A.key.split(':');
+    const mySeat = (typeof Net !== 'undefined' && Net.active()) ? Net.seat : null;
+    const bidder = Rules.P(S, A.at), lead = Rules.P(S, A.lead), buyer = Rules.P(S, A.by);
+    const mine = bidder && !bidder.bot && (mySeat == null || mySeat === bidder.id);
+    const ring = [A.by].concat(A.order);
+    const chips = ring.map(id => {
+      const q = Rules.P(S, id);
+      const st = A.out.indexOf(id) >= 0 ? 'пас' : id === A.lead ? 'держит ставку' : id === A.at ? 'ставит' : 'ждёт';
+      const cls = A.out.indexOf(id) >= 0 ? 'out' : id === A.lead ? 'lead' : id === A.at ? 'now' : '';
+      return `<div class="ach ${cls}"><b>${q.name}</b><small>${st} · ${q.rub} тыс.</small></div>`;
+    }).join('');
+    const min = A.price + A.step;
+    const html = `<div class="auc">
+      <div class="ahd"><span>Торги за последнюю карточку</span><em>покупатель — ${buyer.name}</em></div>
+      <div class="alot">${UI.artBox(kind, origin)}<div><b>${KIND[kind].ru}${origin==='i'?' (импортн.)':''} ×${A.n}</b>
+        <small>по прейскуранту ${A.start} тыс. · шаг ${A.step}</small></div>
+        <div class="apr"><span class="num">${A.price}</span><small>тыс. руб. · ставка ${lead.name}</small></div></div>
+      <div class="aring">${chips}</div>
+      ${mine ? `<div class="aact"><span class="qc"><button class="stp" data-d="-1">–</button>
+          <input type="number" id="aucAmt" min="${min}" max="${bidder.rub}" value="${Math.min(min, bidder.rub)}">
+          <button class="stp" data-d="1">+</button></span>
+          <button class="btn go" id="aucBid" ${bidder.rub < min ? 'disabled' : ''}>Поднять</button>
+          <button class="btn" id="aucPass">Пас</button>
+          <small>${bidder.name}, ваша ставка: не меньше ${min} тыс., у вас ${bidder.rub} тыс.</small></div>`
+        : `<div class="await">Ставит: <b>${bidder ? bidder.name : '—'}</b>…</div>`}
+      <div class="ahint">Кто поставил больше — платит банку и забирает. Спасовал — выбыл. Покупатель тратит на торги свой ход; перебили — ход сгорает, деньги остаются. Остальные хода не тратят.</div>
+    </div>`;
+    if (!w){ w = document.createElement('div'); w.id = 'aucWrap'; w.className = 'aucwrap'; document.body.appendChild(w); }
+    w.innerHTML = LOC(html);
+    if (mine){
+      const inp = w.querySelector('#aucAmt');
+      const step = A.step;
+      w.querySelectorAll('.stp').forEach(b => b.addEventListener('click', ()=>{
+        const v = Math.max(min, Math.min(bidder.rub, (+inp.value || min) + (+b.dataset.d) * step));
+        inp.value = v;
+      }));
+      w.querySelector('#aucBid').addEventListener('click', ()=>{
+        const v = Math.max(min, Math.min(bidder.rub, Math.floor(+inp.value || min)));
+        Transport.send({type:'BID', by:bidder.id, amount:v});
+      });
+      w.querySelector('#aucPass').addEventListener('click', ()=> Transport.send({type:'BIDPASS', by:bidder.id}));
+    }
+  },
+
   /* ---------------- главный рендер ---------------- */
   render(){
     if (!S) return;
+    try { this.auctionPanel(); } catch(_){ }
     const logo = $('#askLogo'), mal = $('#malLogo');
     const ua = typeof LANG !== 'undefined' && LANG === 'ua';
     /* Ремастер: логотип издателя 1990 года не используем — всегда своя подпись. */
@@ -4938,6 +6810,13 @@ const UI = {
     tr.appendChild(h(`<div class="trow"><span class="tl">финиш</span>
       <span class="cells" style="flex:none"><span class="finish ${S.course>=5?'lit':''}"></span></span>
       <span style="font-size:11px;color:var(--ink3);margin-left:6px">${E(S).inflating ? 'гривна дешевле доллара вдесятеро — конец игры' : 'рубль равен доллару — конец игры'}</span></div>`));
+    /* Индикатор ползёт сам, без всякой торговли, и об этом надо сказать прямо:
+       иначе игрок видит, что клетка прибавилась, и не понимает, кто её двинул.
+       Период зашит в текст словами — числа внутри фразы ломают словарь. */
+    if (E(S).idleRounds) tr.appendChild(h(`<div class="trow drift">
+      <span class="tl">сам идёт</span><span class="dn">${E(S).inflating
+        ? 'инфляция не ждёт торговли: индикатор прибавляет клетку каждые восемь кругов'
+        : 'конверсия не ждёт торговли: индикатор прибавляет клетку каждый круг'}</span></div>`));
     if (this.anim) this.snapTrack = {course:S.course, pos:S.pos};
   },
 
@@ -5090,7 +6969,7 @@ const UI = {
       const pcM = {i:Rules.compOn(p,'machine','i'), s:Rules.compOn(p,'machine','s')};
       const pcN = pcM.i + pcM.s;
       const z = h(`<div class="zone"><h4>Производство
-        <em>${p.own.plant} завод${p.own.plant===1?'':'а'} · станков ${mSov+mImp}${mRent?' + '+mRent+' в аренде':''} из ${capacity}${pcN?' · ПК на '+pcN:''} · выпуск ${Rules.outFor(p,'machine',mSov,mImp)} за ход</em></h4>
+        <em>${p.own.plant} завод${p.own.plant===1?'':'а'} · станков ${mSov+mImp}${mRent?' + '+mRent+' в аренде':''} из ${capacity}${pcN?' · ПК на '+pcN:''} · выпуск ${Rules.outFor(S,p,'machine',mSov,mImp)} за ход</em></h4>
         <div class="zrow" id="plants"></div></div>`);
       const host = z.querySelector('#plants');
       const list = [];
@@ -5098,6 +6977,10 @@ const UI = {
       for (let i=0;i<mSov;i++) list.push('s');
       const nPlants = Math.max(p.own.plant, 1);
       const pcUsed = {i:0, s:0};
+      /* ресурс: станки разложены так же, как list (импорт, потом советские) */
+      const W = wearOn(p);
+      const mW = W ? Rules.wList(p,'machine','i').concat(Rules.wList(p,'machine','s')) : [];
+      const pW = W && Rules.wPlantOn(p) ? Rules.pList(p) : [];
       for (let pi = 0; pi < nPlants; pi++){
         const pl = h(`<div class="plant"${insp('plant','s')}><img class="base" src="${ART['piece-plant']}" alt="Завод"></div>`);
         if (!p.own.plant) pl.style.opacity = '.3';
@@ -5106,7 +6989,14 @@ const UI = {
           const kindOrigin = list[idx];
           const xy = PLANT_SLOTS[s];
           const fresh = anim && kindOrigin && idx >= (prev.mach || 0);
-          pl.appendChild(h(`<img${kindOrigin?insp('machine',kindOrigin):''} class="slot ${kindOrigin?'':'ghost'} ${fresh?'is-new':''}" style="left:${xy[0]}%;top:${xy[1]}%;animation-delay:${fresh?(idx-(prev.mach||0))*70:0}ms" src="${art('machine', kindOrigin === 'i' ? 'i' : 's')}" alt="">`));
+          const mw = (W && kindOrigin) ? mW[idx] : null;
+          pl.appendChild(h(`<img${kindOrigin?insp('machine',kindOrigin):''} class="slot ${kindOrigin?'':'ghost'} ${fresh?'is-new':''} ${mw!=null && mw<=0?'worn':''}" style="left:${xy[0]}%;top:${xy[1]}%;animation-delay:${fresh?(idx-(prev.mach||0))*70:0}ms" src="${art('machine', kindOrigin === 'i' ? 'i' : 's')}" alt="">`));
+          if (mw != null)
+            pl.appendChild(h(`<span class="wr m ${wearCls(mw, p.wear.U)}" style="left:${xy[0]+3}%;top:${xy[1]-9}%" title="Ресурс станка: ${mw} из ${p.wear.U}">${mw}</span>`));
+          if (pW[pi] && p.own.plant){
+            const sw = pW[pi][s];
+            pl.appendChild(h(`<span class="wr s ${wearCls(sw, p.wear.U)}" style="left:${xy[0]-4}%;top:${xy[1]+5}%" title="Ресурс места в заводе: ${sw} из ${p.wear.U}"><i style="width:${Math.max(0,sw)*100/p.wear.U}%"></i></span>`));
+          }
           /* компьютер стоит на переднем краю плиты перед своим станком: там пусто,
              и видно, какой именно станок оснащён, ничего не перекрывая */
           if (kindOrigin && pcUsed[kindOrigin] < pcM[kindOrigin]){
@@ -5125,17 +7015,19 @@ const UI = {
       const pcE = {i:Rules.compOn(p,'extractor','i'), s:Rules.compOn(p,'extractor','s')};
       const pcN = pcE.i + pcE.s;
       const z = h(`<div class="zone"><h4>Добыча
-        <em>оборудования ${exS+exI}${pcN?' · ПК на '+pcN:''} · добыча ${Rules.outFor(p,'extractor',exS,exI)} партий за ход</em></h4>
+        <em>оборудования ${exS+exI}${pcN?' · ПК на '+pcN:''} · добыча ${Rules.outFor(S,p,'extractor',exS,exI)} партий за ход</em></h4>
         <div class="zrow unit" id="ex"></div></div>`);
       const host = z.querySelector('#ex');
       const wasEx = prev && prev.cards ? ((prev.cards['extractor:s']||0) + (prev.cards['extractor:i']||0)) : 0;
       let seen = 0;
       const one = (o, n, pc) => {
+        const ew = wearOn(p) ? Rules.wList(p,'extractor',o) : [];
         for (let i=0;i<n;i++){
           seen++;
-          const el = h(`<div class="unit1 ${anim && seen > wasEx ? 'is-new' : ''}"${insp('extractor',o)}>
+          const wv = ew.length ? ew[i] : null;
+          const el = h(`<div class="unit1 ${anim && seen > wasEx ? 'is-new' : ''} ${wv!=null && wv<=0?'worn':''}"${insp('extractor',o)}>
             ${UI.cardSVG('extractor', o, {cls:'ucard'})}
-            <div class="un">${KIND.extractor.short}${o==='i'?' имп.':''} · ${o==='i'?2:1}${i<pc?' + 1':''}</div></div>`);
+            <div class="un">${KIND.extractor.short}${o==='i'?' имп.':''} · ${o==='i'?2:1}${i<pc?' + 1':''}${wv!=null?' · <span class="wr t '+wearCls(wv,p.wear.U)+'" title="Ресурс">'+wv+'/'+p.wear.U+'</span>':''}</div></div>`);
           if (i < pc) el.appendChild(h(`<span class="upc" title="Компьютер: +1 партия"><img src="${ART['piece-computer']}" alt="Компьютер"></span>`));
           host.appendChild(el);
         }
@@ -5190,7 +7082,15 @@ const UI = {
       const capTxt = !p.cargo.length ? 'мест ' + cap + ', трюм пуст'
         : hired ? 'в своих машинах ' + cap + ', государственным ещё ' + hired
                 : 'в трюме ' + p.cargo.length + ' из ' + cap + ' мест';
-      const z = h(`<div class="zone"><h4>Транспорт <em>${capTxt}</em></h4>
+      let wTxt = '';
+      if (wearOn(p)){
+        const parts = [];
+        [['truck','s','авто'],['truck','i','авто имп.'],['fleet','s','флот'],['fleet','i','флот имп.']].forEach(([k,o,t])=>{
+          const l = Rules.wList(p,k,o); if (l.length) parts.push(t + ' ' + l.join('·'));
+        });
+        if (parts.length) wTxt = ' · ресурс: ' + parts.join(', ');
+      }
+      const z = h(`<div class="zone"><h4>Транспорт <em>${capTxt}${wTxt}</em></h4>
         <div id="veh"></div></div>`);
       const host = z.querySelector('#veh');
       /* груз раскладывается по тем машинам, что везут: в рейсе — по уехавшим,
@@ -5272,12 +7172,17 @@ const UI = {
     const impCargo = p.cargo.filter(c=>c.state==='own'&&c.origin==='i').length;
     const goodsCargo = p.cargo.filter(c=>c.kind==='goods'&&c.state==='own').length;
     const human = !p.bot && acting;
-    const exN = p.own.extractor.s + p.own.extractor.i + p.rent.extractor;
+    const exN = (wearOn(p) ? Rules.wWorking(p,'extractor','s') + Rules.wWorking(p,'extractor','i')
+                            : p.own.extractor.s + p.own.extractor.i) + p.rent.extractor;
+    /* Ремонт открывается из окна производства (и добычи): кнопка должна
+       быть доступна и тогда, когда всё стоит и работать нечем. */
+    const canFix = wearOn(p) && !abroad && Object.keys(Rules.wRepairable(p)).length > 0;
 
     A('Покупка', abroad ? (KIND[cont.kind].ru + ' · $' + PRICES[cont.kind].usd) : 'с внутреннего рынка', human, ()=>this.buyModal(p), true);
-    A('Добыча', 'оборудования ' + exN + ' · ' + Rules.extractCost(S) + ' тыс./шт', human && !abroad && exN > 0, ()=>this.extractModal(p));
-    A('Производство', 'станков ' + Rules.usableMachines(p) + ' · ' + Rules.produceCost(S) + ' тыс./шт',
-      human && !abroad && p.own.plant>0 && Rules.usableMachines(p)>0 && p.raw>0, ()=>this.produceModal(p));
+    A('Добыча', 'оборудования ' + exN + ' · ' + Rules.extractCost(S) + ' тыс./шт',
+      human && !abroad && (exN > 0 || (canFix && p.own.extractor.s + p.own.extractor.i > 0)), ()=>this.extractModal(p));
+    A('Производство', 'станков ' + Rules.usableMachines(p) + ' · ' + Rules.produceCost(S) + ' тыс./шт' + (canFix ? ' · ремонт' : ''),
+      human && !abroad && ((p.own.plant>0 && Rules.usableMachines(p)>0 && p.raw>0) || canFix), ()=>this.produceModal(p));
     A('Продажа', abroad ? ('товар за $' + PRICES.goods.usd) : 'на внутренний рынок',
       human && (abroad ? goodsCargo>0 : (slots(p).length>0 || impCargo>0)), ()=>this.sellModal(p));
     A('Погрузка', 'госгруз · ' + Rules.freight(S) + ' тыс. сразу' +
@@ -5503,10 +7408,17 @@ const UI = {
     return `<div class="qtbl${priced?'':' nopr'}">${head}${body}</div>`;
   },
   wireQty(node, onChange){
+    /* Сумма по строке считается так же, как итог: если внутренний рынок
+       насыщается, товар и сырьё идут по сползающей цене, и простое
+       «цена × количество» разошлось бы с выручкой внизу окна. */
     const rowSums = () => node.querySelectorAll('.qrow').forEach(r=>{
       const cell = r.querySelector('.qs'); if (!cell) return;
       const i = r.querySelector('input'), v = +i.value||0, pr = +i.dataset.price||0;
-      cell.textContent = v > 0 && pr > 0 ? (v*pr) : '—';
+      let sum = v * pr;
+      const kk = String(r.dataset.key||'').split(':');
+      if (v > 0 && (kk[0]==='goods' || kk[0]==='raw') && typeof Rules !== 'undefined' && Rules.homePreview)
+        sum = Rules.homePreview(S, kk[0], kk[1], v).reduce(function(a,b){ return a + b; }, 0);
+      cell.textContent = v > 0 && pr > 0 ? sum : '—';
       cell.classList.toggle('on', v > 0 && pr > 0);
     });
     const fire = () => { rowSums(); onChange(); };
@@ -5729,10 +7641,17 @@ const UI = {
       });
       this.wireClose(m); this.open(m); return;
     }
+    /* Товар и сырьё идут по живой цене: если внутренний рынок насыщается,
+       табличная цена — это только первая партия, дальше она сползает.
+       Показать табличную и посчитать выручку по ней было бы прямым
+       обманом — игрок увидел бы одно число, а получил другое. */
     const rows = slots(p).map(function(pair){
       const key = pair[0], n = pair[1], parts = key.split(':');
-      return {key:key, label:labelOf(key), art:artOfKey(key), sub:'у Вас ' + n,
-              price:Rules.price(S, parts[0], parts[1], 'sell'), max:n};
+      const live = Rules.homeSell(S, parts[0], parts[1]);
+      const base = Rules.price(S, parts[0], parts[1], 'sell');
+      return {key:key, label:labelOf(key), art:artOfKey(key),
+              sub:'у Вас ' + n + (live < base ? ' · рынок затоварен, берёт по ' + live : ''),
+              price:live, max:n};
     });
     const impCargo = p.cargo.filter(c=>c.state==='own'&&c.origin==='i');
     const byKind = {}; impCargo.forEach(c => byKind[c.kind] = (byKind[c.kind]||0)+1);
@@ -5744,21 +7663,32 @@ const UI = {
     }
     const m = this.shell('Продажа на внутренний рынок',
       (rows.length ? this.qtyBody(rows) : '<div class="empty">Собственности нет.</div>') + cargoRows +
-      `<div class="hint">Рынок покупает дешевле, чем продаёт. Перед сменой курса выгодно распродать запасы — новый курс их обесценит.</div>` +
+      `<div class="hint">Рынок покупает дешевле, чем продаёт. Перед сменой курса выгодно распродать запасы — новый курс их обесценит.</div>
+       <div class="hint" id="slide" style="color:var(--gold)"></div>` +
       this.govDropBlock(p),
       `<span class="total">Выручка: <span id="tot">0</span> тыс. руб.</span>
        <button class="btn" data-close>Отмена</button><button class="btn go" id="ok">Продать</button>`, true);
     const body = m.querySelector('.mbody');
     const upd = ()=>{
-      let s = 0, any = 0;
+      let s = 0, any = 0, slide = false;
       body.querySelectorAll('.qrow').forEach(r=>{
         const i = r.querySelector('input'), v = +i.value||0; any += v;
         if (r.dataset.key === '__cargo'){
           let left = v;
           for (let k=impCargo.length-1;k>=0&&left>0;k--,left--) s += Rules.price(S, impCargo[k].kind, 'i', 'sell');
-        } else s += v * (+i.dataset.price||0);
+        } else {
+          const kk = String(r.dataset.key||'').split(':');
+          if (v > 0 && (kk[0]==='goods' || kk[0]==='raw')){
+            const lots = Rules.homePreview(S, kk[0], kk[1], v);
+            s += lots.reduce(function(a,b){ return a + b; }, 0);
+            if (lots.length > 1 && lots[0] !== lots[lots.length-1]) slide = true;
+          } else s += v * (+i.dataset.price||0);
+        }
       });
       m.querySelector('#tot').textContent = s; m.querySelector('#ok').disabled = any<=0;
+      const nt = m.querySelector('#slide');
+      if (nt) nt.textContent = slide
+        ? LOC('Цена сползает по мере насыщения: последние партии уйдут дешевле первых.') : '';
     };
     this.wireQty(body, upd);
     m.querySelector('#ok').addEventListener('click', ()=>{
@@ -5794,8 +7724,8 @@ const UI = {
     const WHAT = {machine:'товара за ход', extractor:'сырья за ход', truck:'груза', fleet:'груза'};
     const add = (kind, origin, label) => {
       const max = p.own[kind][origin]; if (!max) return;
-      const per = (kind==='machine') ? Rules.perMachine(p,origin)
-                : (kind==='extractor') ? Rules.perExtractor(p,origin)
+      const per = (kind==='machine') ? Rules.perMachine(S,p,origin)
+                : (kind==='extractor') ? Rules.perExtractor(S,p,origin)
                 : Rules.perVehicle(kind, origin);
       rows.push({key:kind+':'+origin, label:label, html:UI.artBox(kind,origin),
                  sub:'станет ' + (per+1) + ' вместо ' + per + ' ' + WHAT[kind] + ' · всего единиц ' + max,
@@ -5850,20 +7780,20 @@ const UI = {
   /* Подпись строки: базовая производительность плюс сколько единиц усилено
      компьютером — иначе игрок не понимает, откуда взялись лишние партии. */
   extractModal(p){
-    const sMax = p.own.extractor.s + p.rent.extractor, iMax = p.own.extractor.i;
+    const sMax = Rules.wWorking(p,'extractor','s') + p.rent.extractor, iMax = Rules.wWorking(p,'extractor','i');
     const rows = [];
     if (sMax) rows.push({key:'s', label:'Советское оборудование' + (p.rent.extractor?' (с арендой)':''), html:UI.artBox('extractor','s'),
-                         sub:subOut(p,'extractor','s'), price:Rules.extractCost(S), max:sMax, val:sMax});
+                         sub:subOut(p,'extractor','s') + wearSub(p,'extractor','s'), price:Rules.extractCost(S), max:sMax, val:sMax});
     if (iMax) rows.push({key:'i', label:'Импортное оборудование', html:UI.artBox('extractor','i'),
-                         sub:subOut(p,'extractor','i'), price:Rules.extractCost(S), max:iMax, val:iMax});
+                         sub:subOut(p,'extractor','i') + wearSub(p,'extractor','i'), price:Rules.extractCost(S), max:iMax, val:iMax});
     const m = this.shell('Добыча сырья',
       this.qtyBody(rows) + `<div class="hint">Расход — ${Rules.extractCost(S)} тыс. руб. за работу каждого оборудования, независимо от его производительности.${Rules.compUsed(p)?' Компьютер добавляет +1 партию той единице, на которой установлен.':''}</div>`,
       `<span class="total">Расход: <span id="tot">0</span> · добудете <span id="out">0</span> партий</span>
-       <button class="btn" data-close>Отмена</button><button class="btn go" id="ok">Добывать</button>`);
+       ${this.fixBtn(p)}<button class="btn" data-close>Отмена</button><button class="btn go" id="ok">Добывать</button>`);
     const body = m.querySelector('.mbody');
     const upd = ()=>{
       const q = this.readQty(body), cost = this.sumQty(body);
-      const out = Rules.outFor(p, 'extractor', q.s||0, q.i||0);
+      const out = Rules.outFor(S,p, 'extractor', q.s||0, q.i||0);
       m.querySelector('#tot').textContent = cost; m.querySelector('#out').textContent = out;
       m.querySelector('#ok').disabled = out<=0 || cost>p.rub;
     };
@@ -5871,31 +7801,87 @@ const UI = {
     m.querySelector('#ok').addEventListener('click', ()=>{
       const q = this.readQty(body); this.close(true); Transport.send({type:'EXTRACT', by:p.id, s:q.s||0, i:q.i||0});
     });
+    this.wireFix(m, p);
     this.wireClose(m); this.open(m);
   },
   produceModal(p){
-    const cap = Rules.machineSlots(p);
-    const sMax = Math.min(p.own.machine.s + p.rent.machine, cap);
-    const iMax = Math.min(p.own.machine.i, Math.max(0, cap - sMax));
+    const cap = Rules.wSlots(p);
+    const sMax = Math.min(Rules.wWorking(p,'machine','s') + p.rent.machine, cap);
+    const iMax = Math.min(Rules.wWorking(p,'machine','i'), Math.max(0, cap - sMax));
     const rows = [];
     if (sMax) rows.push({key:'s', label:'Советские станки' + (p.rent.machine?' (с арендой)':''), html:UI.artBox('machine','s'),
-                         sub:subOut(p,'machine','s'), price:Rules.produceCost(S), max:sMax, val:sMax});
+                         sub:subOut(p,'machine','s') + wearSub(p,'machine','s'), price:Rules.produceCost(S), max:sMax, val:sMax});
     if (iMax) rows.push({key:'i', label:'Импортные станки', html:UI.artBox('machine','i'),
-                         sub:subOut(p,'machine','i'), price:Rules.produceCost(S), max:iMax, val:iMax});
+                         sub:subOut(p,'machine','i') + wearSub(p,'machine','i'), price:Rules.produceCost(S), max:iMax, val:iMax});
+    const slotNote = (wearOn(p) && cap < Rules.machineSlots(p))
+      ? ` Изношено мест в заводе: ${Rules.machineSlots(p) - cap} — на них станки не работают.` : '';
     const m = this.shell('Производство товара',
-      this.qtyBody(rows) + `<div class="hint">На один завод ставится ${MACHINES_PER_PLANT} станков; у Вас слотов — ${cap}. Расход ${Rules.produceCost(S)} тыс. руб. за станок. Сырья в наличии: ${p.raw}.</div>`,
+      (rows.length ? this.qtyBody(rows) : '<div class="empty">Работать нечем — всё изношено. Отремонтируйте технику.</div>') +
+      `<div class="hint">На один завод ставится ${MACHINES_PER_PLANT} станков; у Вас рабочих мест — ${cap}.${slotNote} Расход ${Rules.produceCost(S)} тыс. руб. за станок. Сырья в наличии: ${p.raw}.</div>`,
       `<span class="total">Расход: <span id="tot">0</span> · из <span id="need">0</span> сырья → <span id="out">0</span> товара</span>
-       <button class="btn" data-close>Отмена</button><button class="btn go" id="ok">Производить</button>`);
+       ${this.fixBtn(p)}<button class="btn" data-close>Отмена</button><button class="btn go" id="ok">Производить</button>`);
     const body = m.querySelector('.mbody');
     const upd = ()=>{
       const q = this.readQty(body), cost = this.sumQty(body);
-      const out = Rules.outFor(p, 'machine', q.s||0, q.i||0);
+      const out = Rules.outFor(S,p, 'machine', q.s||0, q.i||0);
       m.querySelector('#tot').textContent = cost; m.querySelector('#out').textContent = out; m.querySelector('#need').textContent = out;
       m.querySelector('#ok').disabled = out<=0 || cost>p.rub || out>p.raw;
     };
     this.wireQty(body, upd);
     m.querySelector('#ok').addEventListener('click', ()=>{
       const q = this.readQty(body); this.close(true); Transport.send({type:'PRODUCE', by:p.id, s:q.s||0, i:q.i||0});
+    });
+    this.wireFix(m, p);
+    this.wireClose(m); this.open(m);
+  },
+
+  /* ---------------- ремонт (1993) ----------------
+     Открывается кнопкой из окна производства или добычи. Ход, как
+     «Покупка»: выбранные карточки чинятся полностью. Платят половину цены
+     покупки по нынешнему курсу, умноженную на долю износа, с округлением
+     вверх. Чинить можно и не дожидаясь полного износа. В каждой строке
+     первыми берутся самые изношенные карточки. */
+  fixBtn(p){
+    return (wearOn(p) && p.loc === 'ussr' && Object.keys(Rules.wRepairable(p)).length)
+      ? '<button class="btn fix" id="fixBtn">Ремонт…</button>' : '';
+  },
+  wireFix(m, p){
+    const b = m.querySelector('#fixBtn');
+    if (b) b.addEventListener('click', ()=>{ this.close(true); this.repairModal(p); });
+  },
+  repairModal(p){
+    const can = Rules.wRepairable(p), U = p.wear.U;
+    const name = key => {
+      const [k, o] = key.split(':');
+      return k === 'plant' ? 'Завод (все пять мест)' : KIND[k].ru + (o === 'i' ? ' (импортн.)' : ' (советск.)');
+    };
+    const costs = {};
+    const rows = Object.keys(can).map(key => {
+      const [k, o] = key.split(':');
+      costs[key] = can[key].map(left => Rules.repairCost(S, k, o, left));
+      return {key:key, label:name(key), html:UI.artBox(k, o),
+              sub:'ресурс ' + can[key].join(', ') + ' из ' + U + ' · починка ' + costs[key].join(', ') + ' тыс.',
+              max:can[key].length, val:can[key].filter(x=>x<=0).length};
+    });
+    const acting = (S.cur === p.id) && !S.pendingChoice && !S.pendingSalvage;
+    const m = this.shell('Ремонт техники',
+      (rows.length ? this.qtyBody(rows, {what:'Что чиним'}) : '<div class="empty">Всё в порядке — чинить нечего.</div>') +
+      `<div class="hint">Ремонт занимает ход и чинит выбранные карточки полностью. Цена — половина цены покупки по нынешнему курсу, умноженная на долю износа, с округлением вверх: чинить заранее не переплата. Первыми чинятся самые изношенные. Сданная рынку карточка износ теряет, и продавец получает полную цену — но купить её может кто угодно.${(p.owed||0) > 0 ? ' Пока не погашен налог на содержание, ремонт недоступен.' : ''}</div>`,
+      `<span class="total">Стоимость: <span id="tot">0</span> тыс.</span>
+       <button class="btn" data-close>Отмена</button><button class="btn go" id="ok">Ремонтировать</button>`);
+    const body = m.querySelector('.mbody');
+    const upd = ()=>{
+      const q = this.readQty(body);
+      let cost = 0, n = 0;
+      for (const key in q){ const v = q[key]|0; n += v; for (let i = 0; i < v; i++) cost += costs[key][i] || 0; }
+      m.querySelector('#tot').textContent = cost;
+      m.querySelector('#ok').disabled = !acting || n <= 0 || cost > p.rub || (p.owed||0) > 0;
+    };
+    this.wireQty(body, upd); upd();
+    m.querySelector('#ok').addEventListener('click', ()=>{
+      const q = this.readQty(body), items = {};
+      for (const key in q) if ((q[key]|0) > 0) items[key] = q[key]|0;
+      this.close(true); Transport.send({type:'REPAIR', by:p.id, items:items});
     });
     this.wireClose(m); this.open(m);
   },
